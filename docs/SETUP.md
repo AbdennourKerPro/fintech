@@ -14,7 +14,14 @@ Ces étapes se font une seule fois. Compte environ 20 minutes. Tout est gratuit.
 3. **Authentication > Users > Add user > Create new user** : ton adresse e-mail, sans mot de passe
    (coche « Auto Confirm User »).
 4. **Authentication > URL Configuration** : « Site URL » = `https://fin.abdennour.tech`.
-5. **Project Settings > API** : note l'**URL du projet** et la clé **anon public**.
+5. Note deux valeurs :
+   - l'**URL du projet** : bouton vert **Connect** en haut de la page, ou **Integrations > Data API**
+     (elle ressemble à `https://xxxxxxxxxxxx.supabase.co`) ;
+   - la **Publishable key** : **Project Settings > API Keys**, ligne `sb_publishable_…`, bouton de
+     copie (c'est l'ancienne clé « anon public »).
+
+   **Ne copie jamais la « Secret key »** (`sb_secret_…`) : elle donne un accès total à ta base et ne
+   doit apparaître nulle part, ni dans GitHub, ni dans l'app, ni dans un message.
 
 La section suivante configure l'envoi des e-mails de connexion.
 
@@ -54,7 +61,8 @@ installée sur l'iPhone, donc ce modèle est nécessaire. Resend est gratuit pou
 1. Dépôt `fintech` > **Settings > Pages** > « Build and deployment » > Source : **GitHub Actions**.
 2. **Settings > Secrets and variables > Actions > onglet Variables** > « New repository variable » :
    - `VITE_SUPABASE_URL` = l'URL du projet Supabase ;
-   - `VITE_SUPABASE_ANON_KEY` = la clé anon public.
+   - `VITE_SUPABASE_ANON_KEY` = la **Publishable key** (le nom de la variable garde « ANON » car le
+     code l'attend ainsi).
 
    Ce sont des valeurs publiques (elles finissent dans l'app de toute façon) ; la sécurité repose
    sur les inscriptions fermées et, à partir de la phase 2, sur les règles RLS de la base.
