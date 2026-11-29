@@ -13,17 +13,43 @@ Ces étapes se font une seule fois. Compte environ 20 minutes. Tout est gratuit.
    - désactive « Allow new users to sign up » (inscriptions fermées : toi seul pourras te connecter).
 3. **Authentication > Users > Add user > Create new user** : ton adresse e-mail, sans mot de passe
    (coche « Auto Confirm User »).
+4. **Authentication > URL Configuration** : « Site URL » = `https://fin.abdennour.tech`.
+5. **Project Settings > API** : note l'**URL du projet** et la clé **anon public**.
+
+La section suivante configure l'envoi des e-mails de connexion.
+
+## 2. Resend (envoi des e-mails de connexion et des rappels)
+
+Supabase n'autorise la modification du modèle d'e-mail que si les e-mails partent par ton propre
+SMTP. L'app se connecte par **code** (et non par lien) pour fonctionner aussi depuis l'icône
+installée sur l'iPhone, donc ce modèle est nécessaire. Resend est gratuit pour ton usage
+(100 e-mails par jour) et sert aussi aux rappels de la phase 4.
+
+1. Dans [Resend](https://resend.com), **Domains** : vérifie que `abdennour.tech` est bien
+   **Verified** (SPF et DKIM en vert). Sinon, ajoute les enregistrements DNS indiqués.
+2. **API Keys > Create API Key** : nom `supabase-fin`, permission « Sending access », domaine
+   `abdennour.tech`. Copie la clé (elle ne s'affiche qu'une fois) dans ton gestionnaire de mots de
+   passe.
+3. Dans Supabase, **Authentication > Emails > Set up SMTP** (« SMTP Settings ») :
+   - Sender email : `fin@abdennour.tech` (n'importe quelle adresse du domaine vérifié) ;
+   - Sender name : `Fin` ;
+   - Host : `smtp.resend.com` ;
+   - Port : `465` ;
+   - Username : `resend` ;
+   - Password : la clé API de Resend.
+
+   Enregistre.
 4. **Authentication > Emails > Magic Link** : remplace le contenu par celui de
-   `supabase/templates/code-connexion.html` et l'objet par « Ton code de connexion à Fin ».
-   L'app se connecte par **code** et non par lien, pour fonctionner aussi depuis l'icône installée
-   sur l'iPhone.
-5. **Authentication > URL Configuration** : « Site URL » = `https://fin.abdennour.tech`.
-6. **Project Settings > API** : note l'**URL du projet** et la clé **anon public**.
+   `supabase/templates/code-connexion.html` (onglet « Source ») et l'objet par
+   « Ton code de connexion à Fin ». Enregistre.
+5. **Authentication > Rate Limits** : vérifie la limite d'e-mails par heure (avec un SMTP
+   personnalisé elle est relevée ; garde une valeur raisonnable, par exemple 10).
 
-> Remarque : l'envoi d'e-mails intégré à Supabase est limité à quelques e-mails par heure, ce qui
-> suffit pour tes connexions. On le branchera sur Resend en phase 4.
+> Si Resend refuse l'envoi (« domain not verified »), c'est presque toujours que le domaine de
+> l'adresse d'expédition n'est pas celui vérifié dans Resend.
 
-## 2. GitHub (publication)
+
+## 3. GitHub (publication)
 
 1. Dépôt `fintech` > **Settings > Pages** > « Build and deployment » > Source : **GitHub Actions**.
 2. **Settings > Secrets and variables > Actions > onglet Variables** > « New repository variable » :
@@ -34,7 +60,7 @@ Ces étapes se font une seule fois. Compte environ 20 minutes. Tout est gratuit.
    sur les inscriptions fermées et, à partir de la phase 2, sur les règles RLS de la base.
 3. Relance la publication : **Actions > Publier sur GitHub Pages > Run workflow**.
 
-## 3. Domaine fin.abdennour.tech
+## 4. Domaine fin.abdennour.tech
 
 1. Chez l'hébergeur DNS d'`abdennour.tech`, ajoute un enregistrement :
    - type `CNAME`, nom `fin`, valeur `abdennourkerpro.github.io`.
@@ -42,7 +68,7 @@ Ces étapes se font une seule fois. Compte environ 20 minutes. Tout est gratuit.
    fichier `public/CNAME`), puis coche **Enforce HTTPS** dès que GitHub le propose (quelques minutes
    à quelques heures après le DNS).
 
-## 4. Vérifier
+## 5. Vérifier
 
 1. Ouvre `https://fin.abdennour.tech` : l'écran « Connexion » s'affiche.
 2. Saisis ton adresse, reçois le code, connecte-toi : l'accueil « Bonjour » s'affiche.
