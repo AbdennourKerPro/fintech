@@ -5,8 +5,13 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MissingConfigPage } from './pages/MissingConfigPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PlanPage } from './pages/PlanPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { QuestionnairePage } from './pages/QuestionnairePage';
+import { RepoProvider } from './lib/repoContext';
+import type { Repo } from './lib/repo';
 
-export function App({ configured }: { configured: boolean }) {
+export function App({ configured, repo }: { configured: boolean; repo?: Repo }) {
   const { session } = useAuth();
 
   let content;
@@ -18,10 +23,15 @@ export function App({ configured }: { configured: boolean }) {
     content = <LoginPage />;
   } else {
     content = (
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <RepoProvider repo={repo}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/profil" element={<ProfilePage />} />
+          <Route path="/profil/questionnaire" element={<QuestionnairePage />} />
+          <Route path="/plan" element={<PlanPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </RepoProvider>
     );
   }
 

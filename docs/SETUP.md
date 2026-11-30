@@ -82,6 +82,17 @@ installée sur l'iPhone, donc ce modèle est nécessaire. Resend est gratuit pou
 2. Saisis ton adresse, reçois le code, connecte-toi : l'accueil « Bonjour » s'affiche.
 3. Sur l'iPhone, dans Safari : Partager > « Sur l'écran d'accueil ».
 
+## 6. Phase 2 : créer les tables du profil et du plan
+
+À faire une seule fois, après la fusion de la phase 2 (le script peut être relancé sans risque).
+
+1. Ouvre ton projet Supabase, puis **SQL Editor** dans le menu de gauche.
+2. Clique sur **New query**.
+3. Copie tout le contenu de [`supabase/migrations/20261130000000_profil_et_plan.sql`](../supabase/migrations/20261130000000_profil_et_plan.sql), colle-le, puis clique sur **Run**.
+4. Le résultat doit afficher « Success. No rows returned ». Dans **Table Editor**, tu vois maintenant `profiles`, `profile_versions` et `plans`, chacune marquée « RLS enabled ».
+
+Sans cette étape, les écrans « Mon profil » et « Ton plan » affichent une erreur de lecture.
+
 ## Développer en local
 
 ```bash

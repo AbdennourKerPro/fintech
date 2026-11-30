@@ -26,3 +26,15 @@ body {
     @apply w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:border-stone-700 dark:bg-stone-900;
   }
 }
+
+@layer components {
+  .choice {
+    @apply block w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-left transition hover:border-brand-600 dark:border-stone-700 dark:bg-stone-900;
+  }
+  .choice-selected {
+    @apply border-brand-700 bg-brand-50 ring-2 ring-brand-100 dark:border-brand-100 dark:bg-stone-800 dark:ring-brand-800;
+  }
+  .btn-secondary {
+    @apply inline-flex w-full items-center justify-center rounded-xl border border-stone-300 px-4 py-3 font-semibold transition hover:bg-stone-100 disabled:opacity-60 dark:border-stone-700 dark:hover:bg-stone-800;
+  }
+}

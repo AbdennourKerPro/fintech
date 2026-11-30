@@ -1,28 +1,101 @@
-import { useAuth } from '../lib/auth';
+import { Link } from 'react-router-dom';
+import { ErrorBox, Loading } from '../components/ui';
+import { POCKET_LABELS, ENVELOPE_LABELS } from '../domain/allocation';
+import { STEPS, formatEuros } from '../domain/profile';
+import { useRepo } from '../lib/repoContext';
+import { useAsync } from '../lib/useAsync';
 
-const NEXT_STEPS = [
-  { phase: 2, title: 'Ton profil investisseur', text: 'Montant mensuel, rythme de retrait, rapport au risque.' },
-  { phase: 2, title: 'Ton plan', text: 'Enveloppes, plateformes sans frais fixes et placements.' },
+const LATER = [
   { phase: 3, title: 'Ouvrir tes comptes', text: 'Un guide pas à pas pour chaque plateforme.' },
   { phase: 4, title: 'Le point du mois', text: 'Investir chaque mois en 10 minutes, avec un rappel par e-mail.' },
 ];
 
+function NextAction() {
+  const repo = useRepo();
+  const state = useAsync(async () => ({ profile: await repo.getProfile(), plan: await repo.getLatestPlan() }), [repo]);
+  if (state.loading) return <Loading />;
+  if (state.error) return <ErrorBox message={state.error} onRetry={state.reload} />;
+  const { profile, plan } = state.data!;
+
+  if (!profile) {
+    return (
+      <div className="card space-y-3">
+        <h2 className="text-lg font-semibold">Prochaine étape : ton profil investisseur</h2>
+        <p className="text-sm text-stone-600 dark:text-stone-400">
+          Montant mensuel, rythme de retrait, rapport au risque : une dizaine de questions, environ 10 minutes.
+        </p>
+        <Link to="/profil/questionnaire" className="btn-primary">
+          Commencer mon profil
+        </Link>
+      </div>
+    );
+  }
+
+  if (profile.status === 'draft') {
+    const step = Math.max(1, Math.min(profile.currentStep, STEPS.length - 2));
+    return (
+      <div className="card space-y-3">
+        <h2 className="text-lg font-semibold">Ton profil est en cours</h2>
+        <p className="text-sm text-stone-600 dark:text-stone-400">
+          Tu t'es arrêté à l'étape {step} sur {STEPS.length - 2}. Tes réponses sont enregistrées.
+        </p>
+        <Link to="/profil/questionnaire" className="btn-primary">
+          Reprendre mon profil
+        </Link>
+      </div>
+    );
+  }
+
+  if (!plan) {
+    return (
+      <div className="card space-y-3">
+        <h2 className="text-lg font-semibold">Ta recommandation est prête</h2>
+        <p className="text-sm text-stone-600 dark:text-stone-400">
+          Découvre dans quelles enveloppes placer ton argent, et pourquoi.
+        </p>
+        <Link to="/plan" className="btn-primary">
+          Voir ma recommandation
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="card space-y-3">
+      <h2 className="text-lg font-semibold">Ton plan : {formatEuros(plan.allocation.monthly)} par mois</h2>
+      <ul className="space-y-1 text-sm">
+        {plan.allocation.pockets.map((p) => (
+          <li key={p.id} className="flex justify-between gap-3">
+            <span>
+              {ENVELOPE_LABELS[p.envelope]} <span className="text-stone-500">({POCKET_LABELS[p.id]})</span>
+            </span>
+            <strong>{formatEuros(p.monthly)}</strong>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm text-stone-600 dark:text-stone-400">
+        Prochaine étape : choisir tes plateformes, sans frais fixes (bientôt).
+      </p>
+      <Link to="/plan" className="btn-secondary">
+        Voir mon plan
+      </Link>
+    </div>
+  );
+}
+
 export function HomePage() {
-  const { session } = useAuth();
   return (
     <div className="space-y-6">
       <section className="space-y-1 pt-2">
         <h1 className="text-2xl font-semibold">Bonjour</h1>
-        <p className="text-stone-600 dark:text-stone-400">
-          Tu es connecté avec {session?.user.email}. Le socle de l'outil est en place ; les
-          prochaines étapes arrivent ici au fil des phases.
-        </p>
       </section>
+
+      <NextAction />
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">À venir</h2>
         <ol className="space-y-3">
-          {NEXT_STEPS.map((step) => (
+          {LATER.map((step) => (
             <li key={step.title} className="card">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="font-semibold">{step.title}</h3>
@@ -32,14 +105,6 @@ export function HomePage() {
             </li>
           ))}
         </ol>
-      </section>
-
-      <section className="card space-y-2">
-        <h2 className="font-semibold">Installer sur ton iPhone</h2>
-        <p className="text-sm text-stone-600 dark:text-stone-400">
-          Dans Safari, touche le bouton Partager, puis «&nbsp;Sur l'écran d'accueil&nbsp;». L'outil s'ouvrira
-          alors en plein écran, comme une application.
-        </p>
       </section>
     </div>
   );

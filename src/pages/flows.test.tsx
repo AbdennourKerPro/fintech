@@ -1,0 +1,104 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { completeAnswers } from '../domain/fixtures';
+import { emptyAnswers } from '../domain/profile';
+import { memoryRepo } from '../lib/repo';
+import { RepoProvider } from '../lib/repoContext';
+import { PlanPage } from './PlanPage';
+import { QuestionnairePage } from './QuestionnairePage';
+
+function renderAt(path: string, repo: ReturnType<typeof memoryRepo>) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <RepoProvider repo={repo}>
+        <Routes>
+          <Route path="/profil/questionnaire" element={<QuestionnairePage />} />
+          <Route path="/plan" element={<PlanPage />} />
+        </Routes>
+      </RepoProvider>
+    </MemoryRouter>,
+  );
+}
+
+const draft = (answers = emptyAnswers(), currentStep = 0) => ({
+  answers,
+  currentStep,
+  status: 'draft' as const,
+  validatedAt: null,
+  updatedAt: new Date().toISOString(),
+});
+
+describe('Questionnaire', () => {
+  it('bloque une étape incomplète puis enregistre le brouillon', async () => {
+    const repo = memoryRepo();
+    const user = userEvent.setup();
+    renderAt('/profil/questionnaire?etape=1', repo);
+
+    await user.click(await screen.findByRole('button', { name: 'Continuer' }));
+    expect(screen.getByText('Choisis au moins un objectif.')).toBeInTheDocument();
+    expect(repo.state.profile).toBeNull();
+
+    await user.click(screen.getByRole('checkbox', { name: /Compléter mes revenus/ }));
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(await screen.findByText('Étape 2 sur 9')).toBeInTheDocument();
+    expect(repo.state.profile?.answers.objectives).toEqual(['revenus']);
+    expect(repo.state.profile?.currentStep).toBe(2);
+  });
+
+  it('reprend un brouillon là où il s’était arrêté', async () => {
+    const repo = memoryRepo({ profile: draft(completeAnswers({ scenarios: [undefined, undefined, undefined] }), 9) });
+    renderAt('/profil/questionnaire', repo);
+    // L'étape « risque » (6) est la première incomplète.
+    expect(await screen.findByText('Étape 6 sur 9')).toBeInTheDocument();
+  });
+
+  it('valide la fiche puis affiche le plan', async () => {
+    const repo = memoryRepo({ profile: draft(completeAnswers(), 10) });
+    const user = userEvent.setup();
+    renderAt('/profil/questionnaire?etape=10', repo);
+
+    await user.click(await screen.findByRole('button', { name: "C'est bien moi" }));
+    expect(await screen.findByRole('heading', { name: 'Ton plan' })).toBeInTheDocument();
+    expect(repo.state.profile?.status).toBe('validated');
+    expect(repo.state.versions).toHaveLength(1);
+  });
+});
+
+describe('Plan', () => {
+  it('propose 40/60 pour des retraits tous les 2 ans et enregistre le réglage', async () => {
+    const repo = memoryRepo({ profile: { ...draft(completeAnswers()), status: 'validated' } });
+    await repo.validateProfile(completeAnswers());
+    const user = userEvent.setup();
+    renderAt('/plan', repo);
+
+    const slider = await screen.findByRole('slider', { name: 'Part de la poche retraits' });
+    expect(slider).toHaveValue('40');
+    expect(screen.getByText('80 €')).toBeInTheDocument();
+    expect(screen.getByText('120 €')).toBeInTheDocument();
+
+    // Simule un déplacement du curseur.
+    const { fireEvent } = await import('@testing-library/react');
+    fireEvent.change(slider, { target: { value: '50' } });
+    expect(screen.getAllByText('100 €')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: /Revenir à la proposition/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Valider cette répartition' }));
+    expect(await screen.findByText(/Répartition validée le/)).toBeInTheDocument();
+    expect(repo.state.plans).toHaveLength(1);
+    expect(repo.state.plans[0].allocation.pockets[0].pct).toBe(50);
+    expect(repo.state.plans[0].profileVersionId).toBe('v1');
+  });
+
+  it('empêche de valider pour un non-résident fiscal', async () => {
+    const repo = memoryRepo();
+    await repo.validateProfile(completeAnswers({ frenchTaxResident: false }));
+    renderAt('/plan', repo);
+    expect(await screen.findByRole('button', { name: 'Valider cette répartition' })).toBeDisabled();
+  });
+
+  it('renvoie vers le questionnaire sans profil validé', async () => {
+    renderAt('/plan', memoryRepo());
+    expect(await screen.findByRole('link', { name: 'Commencer mon profil' })).toBeInTheDocument();
+  });
+});
