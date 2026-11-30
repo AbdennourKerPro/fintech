@@ -8,7 +8,7 @@ import { useRepo } from '../lib/repoContext';
 import { useAsync } from '../lib/useAsync';
 
 const LATER = [
-  { phase: 4, title: 'Le point du mois', text: 'Investir chaque mois en 10 minutes, avec un rappel par e-mail.' },
+  { phase: 5, title: 'Ton suivi', text: 'Combien tu as, comparé au Livret A, et le bilan tous les 6 mois.' },
 ];
 
 function NextAction() {
@@ -90,9 +90,12 @@ function NextAction() {
           </Link>
         </>
       ) : (
-        <p className="text-sm text-stone-600 dark:text-stone-400">
-          Tes comptes sont ouverts et alimentés. Prochaine étape, bientôt : le point du mois.
-        </p>
+        <p className="text-sm text-stone-600 dark:text-stone-400">Tes comptes sont ouverts et alimentés.</p>
+      )}
+      {accounts.some((a) => a.status === 'alimente') && (
+        <Link to="/point" className={next ? 'btn-secondary' : 'btn-primary'}>
+          Faire mon point du mois
+        </Link>
       )}
       <Link to="/plan" className="btn-secondary">
         Voir mon plan

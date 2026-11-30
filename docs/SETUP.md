@@ -109,6 +109,23 @@ Si un tarif attendu n'apparaît plus sur sa page, une issue « Tarifs à revéri
 
 Sans cette étape, l'écran « Mes comptes » affiche une erreur de lecture.
 
+## 9. Phase 4 : point du mois et rappel par e-mail
+
+Le rappel est envoyé par Supabase lui-même, chaque matin, via l'API de Resend. C'est gratuit et il n'y a aucun serveur à gérer. La clé Resend reste dans le coffre chiffré de Supabase (Vault) et n'est jamais dans le code.
+
+1. **Créer les tables et la tâche planifiée.** Supabase > **SQL Editor** > **New query** : colle tout le contenu de [`supabase/migrations/20261202000000_point_du_mois.sql`](../supabase/migrations/20261202000000_point_du_mois.sql), puis **Run**.
+   - Si une erreur parle de `pg_cron` ou `pg_net`, active ces deux extensions dans **Database > Extensions**, puis relance le script.
+2. **Ranger la clé Resend dans le coffre.** Dans Resend, **API Keys > Create API Key** : nom `fin-rappels`, permission « Sending access », domaine `abdennour.tech`. Puis, dans une nouvelle requête du SQL Editor, remplace `re_xxx` par ta clé et lance :
+
+   ```sql
+   select vault.create_secret('re_xxx', 'resend_api_key');
+   ```
+
+   Efface ensuite la requête : la clé ne doit pas rester dans l'historique de l'éditeur.
+3. **Tester tout de suite.** Lance `select public.send_monthly_reminders(true);`. Le résultat doit être `1`, et l'e-mail « Ton point du mois : 2 minutes » arrive dans ta boîte en moins d'une minute. Sinon, regarde **Resend > Logs**.
+
+Le rappel part ensuite le jour choisi dans l'écran « Point du mois » (le 5 par défaut), vers 8 h.
+
 ## Développer en local
 
 ```bash

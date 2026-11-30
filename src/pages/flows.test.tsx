@@ -154,5 +154,40 @@ describe('Ouverture des comptes', () => {
     await user.click(screen.getByRole('button', { name: 'Premier versement fait' }));
     expect(await screen.findByText(/Ton PEA aura 5 ans le/)).toBeInTheDocument();
     expect(repo.state.accounts[0]).toMatchObject({ status: 'alimente', firstDeposit: 50 });
+    // Le premier achat s'affiche avec le montant du plan.
+    expect(screen.getByText(/Crée un plan d’investissement de 180/)).toBeInTheDocument();
+    expect(screen.getByText(/IE0002XZSHO1/)).toBeInTheDocument();
+  });
+});
+
+describe('Point du mois', () => {
+  it('enregistre un versement et le jour du rappel', async () => {
+    const { PointPage } = await import('./PointPage');
+    const { computeAllocation } = await import('../domain/allocation');
+    const { emptyAccount, markFunded } = await import('../domain/accounts');
+    const answers = completeAnswers({ monthly: 300, initial: 1000 });
+    const repo = memoryRepo({ accounts: [markFunded(emptyAccount('trade_republic_pea'), '2026-12-02', 600)] });
+    await repo.validateProfile(answers);
+    await repo.savePlan(computeAllocation(answers), 'v1');
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <RepoProvider repo={repo}>
+          <PointPage />
+        </RepoProvider>
+      </MemoryRouter>,
+    );
+
+    // Seul le PEA est alimenté : un seul versement attendu.
+    expect(await screen.findByRole('heading', { name: 'PEA chez Trade Republic' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Linxea/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'Bien passé' }));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(await screen.findByText(/180 € versés sur 180 € prévus/)).toBeInTheDocument();
+    expect(repo.state.checkins[0]).toMatchObject({ platformId: 'trade_republic_pea', status: 'fait', deposited: 180 });
+
+    await user.selectOptions(screen.getByRole('combobox'), '12');
+    expect(repo.state.settings.reminderDay).toBe(12);
   });
 });

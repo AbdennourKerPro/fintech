@@ -3,6 +3,7 @@
  * des plateformes (et de comparateurs quand le site officiel est illisible).
  * Chaque guide porte sa date : les interfaces changent.
  */
+import { AV_ETF_RULE, PEA_ETF, PEA_ETF_ALTERNATIVE } from './etfs';
 import type { Guide } from './guideTypes';
 import type { PlatformId } from './platforms';
 
@@ -74,6 +75,37 @@ const tradeRepublic: Guide = {
           title: 'Ignore les offres de parrainage et de bonus',
           warning:
             'D’après les comparateurs, ces bonus arrivent sur le compte-titres et pas sur le PEA, et demandent des ordres payants.',
+        },
+      ],
+    },
+  ],
+  afterSections: [
+    {
+      title: 'Premier achat et plan automatique',
+      steps: [
+        {
+          id: 'tr-etf',
+          title: 'Cherche l’ETF par son code ISIN',
+          detail: `Dans la recherche de l’application, colle ${PEA_ETF.isin}. Vérifie le nom : ${PEA_ETF.name} (${PEA_ETF.ticker}).`,
+        },
+        {
+          id: 'tr-plan',
+          title: 'Crée un plan d’investissement de {mensuel} par mois',
+          detail:
+            'Un plan est gratuit, alors qu’un achat ponctuel coûte 1 €. Choisis une date d’exécution qui tombe quelques jours après ton salaire.',
+          warning: 'Vérifie que le plan est créé sur le PEA, et non sur le compte-titres.',
+        },
+        {
+          id: 'tr-alternative',
+          title: 'Si l’ETF n’est pas proposé en plan',
+          detail: `Prends ${PEA_ETF_ALTERNATIVE.name}, ISIN ${PEA_ETF_ALTERNATIVE.isin} (${PEA_ETF_ALTERNATIVE.ticker}) : même indice, mêmes frais. Coche cette case si tout est déjà en place.`,
+        },
+        {
+          id: 'tr-virement',
+          title: 'Programme un virement mensuel depuis LCL',
+          detail:
+            'Dans ton espace LCL, crée un virement permanent de {mensuel} vers l’IBAN Trade Republic, 2 ou 3 jours avant la date du plan.',
+          warning: 'S’il n’y a pas assez d’argent le jour du plan, l’achat peut être sauté sans prévenir.',
         },
       ],
     },
@@ -169,6 +201,35 @@ const linxea: Guide = {
       ],
     },
   ],
+  afterSections: [
+    {
+      title: 'Après les 30 jours, et les versements automatiques',
+      steps: [
+        {
+          id: 'lx-renonciation',
+          title: 'Attends la fin du délai de renonciation',
+          detail: 'Pendant 30 jours, ton argent reste sur le fonds en euros. Ensuite, la répartition choisie s’applique toute seule : vérifie-la dans ton espace client.',
+        },
+        {
+          id: 'lx-etf',
+          title: 'Vérifie l’ETF choisi',
+          detail: AV_ETF_RULE,
+        },
+        {
+          id: 'lx-formulaire',
+          title: 'Demande des versements programmés de {mensuel} par mois',
+          detail:
+            'Télécharge le formulaire de versements programmés dans la documentation du contrat, avec la même répartition ({securise} sur le fonds en euros, le reste sur l’ETF), et renvoie-le par e-mail.',
+          warning: 'Minimum 100 € par mois chez Linxea.',
+        },
+        {
+          id: 'lx-prelevement',
+          title: 'Note la date du prélèvement',
+          detail: 'Les versements programmés sont prélevés directement sur ton compte : garde assez d’argent sur ton compte LCL ce jour-là.',
+        },
+      ],
+    },
+  ],
   firstDeposit:
     'Le versement initial (500 € minimum) se fait pendant la souscription, avec le moyen de paiement proposé, depuis ton compte à ton nom.',
   sources: [
@@ -239,6 +300,28 @@ const lucya: Guide = {
       ],
     },
   ],
+  afterSections: [
+    {
+      title: 'Après l’ouverture, et les versements automatiques',
+      steps: [
+        {
+          id: 'lu-etf',
+          title: 'Vérifie ta répartition',
+          detail: `{securise} sur le fonds général, le reste sur l’ETF. ${AV_ETF_RULE}`,
+        },
+        {
+          id: 'lu-programme-apres',
+          title: 'Programme {mensuel} par mois depuis ton espace client',
+          detail: 'Dès 50 € par mois. Garde la même répartition que ton versement initial.',
+        },
+        {
+          id: 'lu-prelevement',
+          title: 'Note la date du prélèvement',
+          detail: 'Garde assez d’argent sur ton compte LCL ce jour-là.',
+        },
+      ],
+    },
+  ],
   firstDeposit: 'Il se fait par virement sécurisé en ligne pendant la souscription : 500 € minimum, depuis ton compte à ton nom.',
   sources: ['https://lucya.com/assurance-vie/lucya-cardif/', 'https://lucya.com/faq/'],
 };
@@ -290,6 +373,29 @@ const bourseDirect: Guide = {
           detail: 'Il évalue tes connaissances : réponds honnêtement, il n’y a pas de mauvaise réponse.',
         },
         { id: 'bd-signature', title: 'Envoie tes justificatifs et signe ton dossier' },
+      ],
+    },
+  ],
+  afterSections: [
+    {
+      title: 'Premier achat et investissement programmé',
+      steps: [
+        {
+          id: 'bd-etf',
+          title: 'Cherche l’ETF par son code ISIN',
+          detail: `${PEA_ETF.isin} (${PEA_ETF.ticker}), ou à défaut ${PEA_ETF_ALTERNATIVE.isin} (${PEA_ETF_ALTERNATIVE.ticker}).`,
+        },
+        {
+          id: 'bd-programme',
+          title: 'Mets en place un investissement programmé de {mensuel} par mois',
+          detail: 'Rubrique « Investissements programmés » de ton espace. Il est gratuit sur une sélection d’ETF : vérifie que le tien en fait partie.',
+          warning: 'Pas de fractions de parts : chaque achat doit couvrir au moins une part.',
+        },
+        {
+          id: 'bd-virement',
+          title: 'Programme un virement mensuel depuis LCL',
+          detail: 'Virement permanent de {mensuel} vers l’IBAN Bourse Direct, quelques jours avant l’achat programmé.',
+        },
       ],
     },
   ],

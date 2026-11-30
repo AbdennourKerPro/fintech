@@ -32,12 +32,27 @@ export interface Guide {
   ifLate: string;
   documents: GuideStep[];
   sections: GuideSection[];
+  /**
+   * Une fois le compte alimenté : premier achat et versements automatiques.
+   * Les textes peuvent contenir {mensuel}, {securise} et {etf}, remplacés selon ton plan.
+   */
+  afterSections: GuideSection[];
   /** Comment faire le premier versement. */
   firstDeposit: string;
   sources: string[];
 }
 
-/** Nombre total de cases d'un guide (documents compris). */
+/** Cases de l'ouverture du compte (documents compris). */
 export function guideStepIds(g: Guide): string[] {
   return [...g.documents.map((d) => d.id), ...g.sections.flatMap((s) => s.steps.map((x) => x.id))];
+}
+
+/** Cases du premier achat et de l'automatisation. */
+export function afterStepIds(g: Guide): string[] {
+  return g.afterSections.flatMap((s) => s.steps.map((x) => x.id));
+}
+
+/** Remplace {mensuel}, {securise}… dans un texte de guide. */
+export function fillGuideText(text: string, vars: Record<string, string>): string {
+  return text.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 }
