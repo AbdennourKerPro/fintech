@@ -4,6 +4,7 @@ import type { Allocation } from '../domain/allocation';
 import { type CheckinRecord, DEFAULT_SETTINGS, type Settings } from '../domain/checkin';
 import { normalizeAnswers, type ProfileAnswers } from '../domain/profile';
 import type { ReviewRecord } from '../domain/tracking';
+import type { WithdrawalRecord } from '../domain/withdrawals';
 
 export type ProfileStatus = 'draft' | 'validated';
 
@@ -42,6 +43,9 @@ export interface Repo {
   /** Bilans, du plus récent au plus ancien. */
   listReviews(): Promise<ReviewRecord[]>;
   saveReview(review: ReviewRecord): Promise<void>;
+  /** Retraits, du plus ancien au plus récent. */
+  listWithdrawals(): Promise<WithdrawalRecord[]>;
+  saveWithdrawal(withdrawal: WithdrawalRecord): Promise<void>;
 }
 
 function toCheckin(r: Record<string, any>): CheckinRecord {
@@ -257,6 +261,35 @@ export function supabaseRepo(client: SupabaseClient, userId: string): Repo {
       if (error) fail('enregistrer ton bilan', error);
     },
 
+    async listWithdrawals() {
+      const { data, error } = await client
+        .from('withdrawals')
+        .select('id, platform_id, done_on, amount, value_before, gain_part')
+        .eq('user_id', userId)
+        .order('done_on', { ascending: true });
+      if (error) fail('lire tes retraits', error);
+      return (data ?? []).map((r) => ({
+        id: r.id,
+        platformId: r.platform_id,
+        doneOn: r.done_on,
+        amount: Number(r.amount),
+        valueBefore: Number(r.value_before),
+        gainPart: Number(r.gain_part),
+      }));
+    },
+
+    async saveWithdrawal(w) {
+      const { error } = await client.from('withdrawals').insert({
+        user_id: userId,
+        platform_id: w.platformId,
+        done_on: w.doneOn,
+        amount: w.amount,
+        value_before: w.valueBefore,
+        gain_part: w.gainPart,
+      });
+      if (error) fail('enregistrer ton retrait', error);
+    },
+
     async saveCheckin(c) {
       const { error } = await client.from('checkins').upsert(
         {
@@ -283,6 +316,7 @@ export function memoryRepo(
     accounts?: AccountRecord[];
     checkins?: CheckinRecord[];
     reviews?: ReviewRecord[];
+    withdrawals?: WithdrawalRecord[];
   } = {},
 ): Repo & {
   state: {
@@ -293,6 +327,7 @@ export function memoryRepo(
     settings: Settings;
     checkins: CheckinRecord[];
     reviews: ReviewRecord[];
+    withdrawals: WithdrawalRecord[];
   };
 } {
   const state = {
@@ -303,6 +338,7 @@ export function memoryRepo(
     settings: { ...DEFAULT_SETTINGS },
     checkins: structuredClone(initial.checkins ?? []),
     reviews: structuredClone(initial.reviews ?? []),
+    withdrawals: structuredClone(initial.withdrawals ?? []),
   };
   let seq = 0;
   const now = () => new Date().toISOString();
@@ -366,6 +402,12 @@ export function memoryRepo(
     },
     async saveReview(r) {
       state.reviews.push({ ...structuredClone(r), id: `r${++seq}` });
+    },
+    async listWithdrawals() {
+      return structuredClone([...state.withdrawals].sort((a, b) => a.doneOn.localeCompare(b.doneOn)));
+    },
+    async saveWithdrawal(w) {
+      state.withdrawals.push({ ...structuredClone(w), id: `w${++seq}` });
     },
   };
 }

@@ -12,6 +12,7 @@ import { PointPage } from './pages/PointPage';
 import { PlanPage } from './pages/PlanPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { QuestionnairePage } from './pages/QuestionnairePage';
+import { RetraitPage } from './pages/RetraitPage';
 import { SuiviPage } from './pages/SuiviPage';
 import { RepoProvider } from './lib/repoContext';
 import type { Repo } from './lib/repo';
@@ -39,6 +40,7 @@ export function App({ configured, repo }: { configured: boolean; repo?: Repo }) 
           <Route path="/point" element={<PointPage />} />
           <Route path="/suivi" element={<SuiviPage />} />
           <Route path="/bilan" element={<BilanPage />} />
+          <Route path="/retrait" element={<RetraitPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </RepoProvider>

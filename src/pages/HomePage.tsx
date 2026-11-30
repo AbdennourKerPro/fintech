@@ -1,4 +1,4 @@
-import { STATUS_LABELS, accountsToOpen, nextAccount } from '../domain/accounts';
+import { STATUS_LABELS, accountsToOpen, nextAccount, platformById } from '../domain/accounts';
 import { recommendedPlatform } from '../domain/platforms';
 import { Link } from 'react-router-dom';
 import { ErrorBox, Loading, Notice } from '../components/ui';
@@ -6,10 +6,10 @@ import { POCKET_LABELS, ENVELOPE_LABELS } from '../domain/allocation';
 import { STEPS, formatEuros } from '../domain/profile';
 import { useRepo } from '../lib/repoContext';
 import { firstFundedOn, isReviewDue } from '../domain/tracking';
+import { isWithdrawalDue, nextWithdrawalOn, withdrawalSource } from '../domain/withdrawals';
 import { useAsync } from '../lib/useAsync';
 
 const LATER = [
-  { phase: 6, title: 'Tes retraits', text: 'Quand et combien retirer, en ne prenant que les gains.' },
   { phase: 7, title: 'Ajuster ton profil', text: 'Changer ton montant ou ton rythme et voir l’effet sur ton plan.' },
 ];
 
@@ -21,12 +21,13 @@ function NextAction() {
       plan: await repo.getLatestPlan(),
       accounts: await repo.listAccounts(),
       reviews: await repo.listReviews(),
+      withdrawals: await repo.listWithdrawals(),
     }),
     [repo],
   );
   if (state.loading) return <Loading />;
   if (state.error) return <ErrorBox message={state.error} onRetry={state.reload} />;
-  const { profile, plan, accounts, reviews } = state.data!;
+  const { profile, plan, accounts, reviews, withdrawals } = state.data!;
 
   if (!profile) {
     return (
@@ -73,8 +74,22 @@ function NextAction() {
 
   const next = nextAccount(accountsToOpen(plan.allocation.pockets, accounts));
   const reviewDue = isReviewDue(firstFundedOn(accounts), reviews[0]?.doneOn ?? null);
+  const source = withdrawalSource(accounts, (id) => platformById(id)?.envelope);
+  const withdrawalDue =
+    source?.fundedOn != null &&
+    isWithdrawalDue(
+      nextWithdrawalOn(profile.answers, source.fundedOn, withdrawals.filter((w) => w.platformId === source.platformId).at(-1)?.doneOn ?? null),
+    );
   return (
     <div className="card space-y-3">
+      {withdrawalDue && (
+        <Notice level="attention">
+          C’est le moment de ton retrait.{' '}
+          <Link to="/retrait" className="font-semibold underline">
+            Le préparer
+          </Link>
+        </Notice>
+      )}
       {reviewDue && (
         <Notice level="attention">
           C’est l’heure de ton bilan.{' '}

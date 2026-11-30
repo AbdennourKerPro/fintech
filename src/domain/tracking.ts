@@ -93,6 +93,12 @@ function nextFortnight(iso: string): string {
   return m === 12 ? `${y + 1}-01-01` : `${y}-${pad(m + 1)}-01`;
 }
 
+/** Début de la quinzaine en cours : le 1er ou le 16. */
+function currentFortnight(iso: string): string {
+  const d = Number(iso.slice(8, 10));
+  return `${iso.slice(0, 8)}${d >= 16 ? '16' : '01'}`;
+}
+
 function followingFortnight(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   if (d === 1) return `${y}-${pad(m)}-16`;
@@ -103,12 +109,13 @@ function followingFortnight(iso: string): string {
  * Ce que les mêmes versements vaudraient aujourd'hui sur un Livret A, selon ses règles :
  * intérêts par quinzaine (un versement compte à partir du 1er ou du 16 qui suit),
  * ajoutés au capital chaque 31 décembre. Les intérêts de l'année en cours sont comptés
- * jusqu'à la dernière quinzaine terminée.
+ * jusqu'à la dernière quinzaine terminée. Un montant négatif est un retrait : il cesse
+ * de rapporter dès le début de sa quinzaine.
  */
 export function livretAValue(deposits: Deposit[], today = new Date(), rates = LIVRET_A.rates): number {
   if (deposits.length === 0) return 0;
   const todayIso = toIso(today);
-  const starts = deposits.map((d) => ({ from: nextFortnight(d.on), amount: d.amount }));
+  const starts = deposits.map((d) => ({ from: d.amount < 0 ? currentFortnight(d.on) : nextFortnight(d.on), amount: d.amount }));
   let q = starts.reduce((min, s) => (s.from < min ? s.from : min), starts[0].from);
   let capital = 0;
   let yearInterest = 0;
@@ -155,12 +162,14 @@ export interface AccountTracking {
   fundedOn: string;
   /** Versement initial + versements notés au point du mois. */
   deposited: number;
+  /** Total retiré. */
+  withdrawn: number;
   deposits: Deposit[];
   /** Dernière valeur saisie, ou null si jamais saisie. */
   value: number | null;
   /** Mois de cette valeur. */
   valueMonth: string | null;
-  /** Les mêmes versements sur un Livret A. */
+  /** Les mêmes versements (et retraits) sur un Livret A. */
   livretA: number;
   /** Mois écoulés depuis l'ouverture, et versements faits. */
   monthsDue: number;
@@ -191,6 +200,7 @@ export function trackAccount(
   account: AccountRecord,
   checkins: CheckinRecord[],
   today = new Date(),
+  withdrawals: { platformId: string; doneOn: string; amount: number }[] = [],
 ): AccountTracking | null {
   if (account.status !== 'alimente' || !account.fundedOn) return null;
   const platform = PLATFORMS.find((p) => p.id === account.platformId);
@@ -200,6 +210,8 @@ export function trackAccount(
     ...(account.firstDeposit ? [{ on: account.fundedOn, amount: account.firstDeposit }] : []),
     ...checkinDeposits(own),
   ];
+  const outs = withdrawals.filter((w) => w.platformId === account.platformId);
+  const withdrawn = outs.reduce((s, w) => s + w.amount, 0);
   const withValue = own.filter((c) => c.reportedValue !== null);
   const latest = withValue.at(-1);
   const fundedMonth = `${account.fundedOn.slice(0, 7)}-01`;
@@ -216,7 +228,8 @@ export function trackAccount(
     deposits,
     value: latest ? latest.reportedValue : null,
     valueMonth: latest ? latest.month : null,
-    livretA: livretAValue(deposits, today),
+    withdrawn,
+    livretA: livretAValue([...deposits, ...outs.map((w) => ({ on: w.doneOn, amount: -w.amount }))], today),
     monthsDue: between + extra,
     monthsDone: own.filter((c) => c.status !== 'saute' && c.deposited > 0 && c.month >= fundedMonth).length,
     milestone: milestoneFor(platform.envelope, account.fundedOn),
@@ -226,10 +239,12 @@ export function trackAccount(
 export interface TrackingSummary {
   accounts: AccountTracking[];
   deposited: number;
+  withdrawn: number;
   /** Somme des dernières valeurs saisies ; null si aucune. */
   value: number | null;
   /** Versé et Livret A, limités aux comptes dont la valeur est connue, pour comparer à périmètre égal. */
   depositedWithValue: number;
+  withdrawnWithValue: number;
   livretAWithValue: number;
   /** Comptes sans valeur saisie. */
   missingValue: Platform[];
@@ -237,17 +252,24 @@ export interface TrackingSummary {
   monthsDone: number;
 }
 
-export function summarizeTracking(accounts: AccountRecord[], checkins: CheckinRecord[], today = new Date()): TrackingSummary {
+export function summarizeTracking(
+  accounts: AccountRecord[],
+  checkins: CheckinRecord[],
+  today = new Date(),
+  withdrawals: { platformId: string; doneOn: string; amount: number }[] = [],
+): TrackingSummary {
   const tracked = accounts
-    .map((a) => trackAccount(a, checkins, today))
+    .map((a) => trackAccount(a, checkins, today, withdrawals))
     .filter((t): t is AccountTracking => t !== null)
     .sort((a, b) => (a.platform.envelope === b.platform.envelope ? 0 : a.platform.envelope === 'pea' ? -1 : 1));
   const known = tracked.filter((t) => t.value !== null);
   return {
     accounts: tracked,
     deposited: tracked.reduce((s, t) => s + t.deposited, 0),
+    withdrawn: tracked.reduce((s, t) => s + t.withdrawn, 0),
     value: known.length ? known.reduce((s, t) => s + (t.value ?? 0), 0) : null,
     depositedWithValue: known.reduce((s, t) => s + t.deposited, 0),
+    withdrawnWithValue: known.reduce((s, t) => s + t.withdrawn, 0),
     livretAWithValue: known.reduce((s, t) => s + t.livretA, 0),
     missingValue: tracked.filter((t) => t.value === null).map((t) => t.platform),
     monthsDue: tracked.reduce((s, t) => s + t.monthsDue, 0),
@@ -289,7 +311,7 @@ export interface SplitLine {
 /** Répartition réelle (selon la valeur si elle est connue partout, sinon selon les versements) comparée au plan. */
 export function splitCheck(pockets: Pocket[], summary: TrackingSummary): { basis: 'valeur' | 'versements'; lines: SplitLine[] } {
   const useValue = summary.missingValue.length === 0 && summary.value !== null;
-  const amountOf = (t: AccountTracking) => (useValue ? (t.value ?? 0) : t.deposited);
+  const amountOf = (t: AccountTracking) => (useValue ? (t.value ?? 0) : Math.max(0, t.deposited - t.withdrawn));
   const total = summary.accounts.reduce((s, t) => s + amountOf(t), 0);
   const lines = pockets.map((p) => {
     const amount = summary.accounts.filter((t) => t.platform.envelope === p.envelope).reduce((s, t) => s + amountOf(t), 0);
