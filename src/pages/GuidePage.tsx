@@ -14,7 +14,7 @@ import {
   toggleStep,
 } from '../domain/accounts';
 import { ENVELOPE_LABELS } from '../domain/allocation';
-import type { GuideStep } from '../domain/guideTypes';
+import { type GuideStep, fillGuideText } from '../domain/guideTypes';
 import { GUIDES } from '../domain/guides';
 import { formatDate, formatEuros } from '../domain/profile';
 import { useRepo } from '../lib/repoContext';
@@ -34,12 +34,15 @@ function Checklist({
   done,
   onToggle,
   disabled,
+  vars = {},
 }: {
   steps: GuideStep[];
   done: string[];
   onToggle: (id: string) => void;
   disabled: boolean;
+  vars?: Record<string, string>;
 }) {
+  const fill = (t: string) => fillGuideText(t, vars);
   return (
     <ul className="space-y-3">
       {steps.map((s) => {
@@ -55,10 +58,10 @@ function Checklist({
                 onChange={() => onToggle(s.id)}
               />
               <span className="space-y-1">
-                <span className={`block font-medium ${checked ? 'text-stone-500 line-through' : ''}`}>{s.title}</span>
-                {s.detail && <span className="block text-sm text-stone-600 dark:text-stone-400">{s.detail}</span>}
+                <span className={`block font-medium ${checked ? 'text-stone-500 line-through' : ''}`}>{fill(s.title)}</span>
+                {s.detail && <span className="block text-sm text-stone-600 dark:text-stone-400">{fill(s.detail)}</span>}
                 {s.warning && (
-                  <span className="block text-sm font-medium text-amber-700 dark:text-amber-300">⚠ {s.warning}</span>
+                  <span className="block text-sm font-medium text-amber-700 dark:text-amber-300">⚠ {fill(s.warning)}</span>
                 )}
               </span>
             </label>
@@ -104,6 +107,10 @@ export function GuidePage() {
   const advice = pocket ? firstDepositAdvice(platform, pocket) : platform.minInitial;
   const waiting = daysWaiting(account);
   const fillingIn = account.status === 'a_ouvrir' || account.status === 'en_cours';
+  const vars = {
+    mensuel: formatEuros(pocket?.monthly ?? 0),
+    securise: `${pocket?.securedPct ?? 0} %`,
+  };
 
   async function save(next: AccountRecord) {
     const previous = account;
@@ -211,7 +218,7 @@ export function GuidePage() {
           <Notice level="info">
             Premier versement de {formatEuros(account.firstDeposit ?? 0)} le {formatDate(account.fundedOn)}.
             {platform.envelope === 'pea' && ` Ton PEA aura 5 ans le ${formatDate(addYears(account.fundedOn, 5))}.`}
-            {' '}Prochaine étape, bientôt dans l'app : ton premier achat et le versement automatique chaque mois.
+            {' '}Il reste ton premier achat et les versements automatiques, juste en dessous.
           </Notice>
         )}
 
@@ -221,6 +228,26 @@ export function GuidePage() {
           </button>
         )}
       </section>
+
+      {account.status === 'alimente' &&
+        guide.afterSections.map((section) => (
+          <section key={section.title} className="card space-y-3">
+            <h2 className="font-semibold">{section.title}</h2>
+            <Checklist
+              steps={section.steps}
+              done={account.doneSteps}
+              disabled={saving}
+              vars={vars}
+              onToggle={(id) => void save(toggleStep(account, id))}
+            />
+          </section>
+        ))}
+
+      {account.status === 'alimente' && (
+        <Link to="/point" className="btn-secondary">
+          Aller au point du mois
+        </Link>
+      )}
 
       <p className="text-xs text-stone-500">
         Guide rédigé le {formatDate(guide.writtenOn)} à partir des informations publiques de {platform.name}. Les écrans

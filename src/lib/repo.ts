@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AccountRecord } from '../domain/accounts';
 import type { Allocation } from '../domain/allocation';
+import { type CheckinRecord, DEFAULT_SETTINGS, type Settings } from '../domain/checkin';
 import { normalizeAnswers, type ProfileAnswers } from '../domain/profile';
 
 export type ProfileStatus = 'draft' | 'validated';
@@ -31,6 +32,10 @@ export interface Repo {
   getLatestProfileVersionId(): Promise<string | null>;
   listAccounts(): Promise<AccountRecord[]>;
   saveAccount(account: AccountRecord): Promise<void>;
+  getSettings(): Promise<Settings>;
+  saveSettings(settings: Settings): Promise<void>;
+  listCheckins(month: string): Promise<CheckinRecord[]>;
+  saveCheckin(checkin: CheckinRecord): Promise<void>;
 }
 
 function fail(action: string, error: { message: string } | null): never {
@@ -161,6 +166,56 @@ export function supabaseRepo(client: SupabaseClient, userId: string): Repo {
       );
       if (error) fail('enregistrer ton compte', error);
     },
+
+    async getSettings() {
+      const { data, error } = await client
+        .from('settings')
+        .select('reminder_day, email_enabled')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (error) fail('lire tes réglages', error);
+      return data ? { reminderDay: data.reminder_day, emailEnabled: data.email_enabled } : { ...DEFAULT_SETTINGS };
+    },
+
+    async saveSettings(st) {
+      const { error } = await client
+        .from('settings')
+        .upsert({ user_id: userId, reminder_day: st.reminderDay, email_enabled: st.emailEnabled }, { onConflict: 'user_id' });
+      if (error) fail('enregistrer tes réglages', error);
+    },
+
+    async listCheckins(month) {
+      const { data, error } = await client
+        .from('checkins')
+        .select('month, platform_id, planned, status, deposited, reported_value')
+        .eq('user_id', userId)
+        .eq('month', month);
+      if (error) fail('lire ton point du mois', error);
+      return (data ?? []).map((r) => ({
+        month: r.month,
+        platformId: r.platform_id,
+        planned: Number(r.planned),
+        status: r.status,
+        deposited: Number(r.deposited),
+        reportedValue: r.reported_value === null ? null : Number(r.reported_value),
+      }));
+    },
+
+    async saveCheckin(c) {
+      const { error } = await client.from('checkins').upsert(
+        {
+          user_id: userId,
+          month: c.month,
+          platform_id: c.platformId,
+          planned: c.planned,
+          status: c.status,
+          deposited: c.deposited,
+          reported_value: c.reportedValue,
+        },
+        { onConflict: 'user_id,month,platform_id' },
+      );
+      if (error) fail('enregistrer ton point du mois', error);
+    },
   };
 }
 
@@ -173,6 +228,8 @@ export function memoryRepo(
     plans: PlanRecord[];
     versions: { id: string; answers: ProfileAnswers }[];
     accounts: AccountRecord[];
+    settings: Settings;
+    checkins: CheckinRecord[];
   };
 } {
   const state = {
@@ -180,6 +237,8 @@ export function memoryRepo(
     plans: initial.plan ? [initial.plan] : ([] as PlanRecord[]),
     versions: [] as { id: string; answers: ProfileAnswers }[],
     accounts: structuredClone(initial.accounts ?? []),
+    settings: { ...DEFAULT_SETTINGS },
+    checkins: [] as CheckinRecord[],
   };
   let seq = 0;
   const now = () => new Date().toISOString();
@@ -219,6 +278,21 @@ export function memoryRepo(
     },
     async saveAccount(account) {
       state.accounts = [...state.accounts.filter((a) => a.platformId !== account.platformId), structuredClone(account)];
+    },
+    async getSettings() {
+      return { ...state.settings };
+    },
+    async saveSettings(st) {
+      state.settings = { ...st };
+    },
+    async listCheckins(month) {
+      return structuredClone(state.checkins.filter((c) => c.month === month));
+    },
+    async saveCheckin(c) {
+      state.checkins = [
+        ...state.checkins.filter((x) => !(x.month === c.month && x.platformId === c.platformId)),
+        structuredClone(c),
+      ];
     },
   };
 }

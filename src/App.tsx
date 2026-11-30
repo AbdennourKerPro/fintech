@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MissingConfigPage } from './pages/MissingConfigPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PointPage } from './pages/PointPage';
 import { PlanPage } from './pages/PlanPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { QuestionnairePage } from './pages/QuestionnairePage';
@@ -33,6 +34,7 @@ export function App({ configured, repo }: { configured: boolean; repo?: Repo }) 
           <Route path="/plan" element={<PlanPage />} />
           <Route path="/comptes" element={<AccountsPage />} />
           <Route path="/comptes/:platformId" element={<GuidePage />} />
+          <Route path="/point" element={<PointPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </RepoProvider>
