@@ -6,6 +6,8 @@ import { formatMonth } from '../domain/checkin';
 import { formatDate, formatEuros } from '../domain/profile';
 import { type AccountTracking, firstFundedOn, isReviewDue, nextReviewOn, summarizeTracking } from '../domain/tracking';
 import { useRepo } from '../lib/repoContext';
+import { platformById } from '../domain/accounts';
+import { isWithdrawalDue, nextWithdrawalOn, withdrawalSource } from '../domain/withdrawals';
 import { useAsync } from '../lib/useAsync';
 
 export function regularityText(done: number, due: number): string {
@@ -17,7 +19,7 @@ export function regularityText(done: number, due: number): string {
 }
 
 function AccountCard({ t }: { t: AccountTracking }) {
-  const gain = t.value === null ? null : t.value - t.deposited;
+  const gain = t.value === null ? null : t.value + t.withdrawn - t.deposited;
   return (
     <div className="card space-y-2">
       <div className="flex items-baseline justify-between gap-3">
@@ -28,6 +30,7 @@ function AccountCard({ t }: { t: AccountTracking }) {
       </div>
       <p className="text-sm">
         {formatEuros(t.deposited)} versés
+        {t.withdrawn > 0 && `, ${formatEuros(t.withdrawn)} retirés`}
         {t.value !== null && (
           <>
             {' '}
@@ -50,13 +53,24 @@ export function SuiviPage() {
       accounts: await repo.listAccounts(),
       checkins: await repo.listAllCheckins(),
       reviews: await repo.listReviews(),
+      withdrawals: await repo.listWithdrawals(),
+      profile: await repo.getProfile(),
     }),
     [repo],
   );
   if (state.loading) return <Loading />;
   if (state.error) return <ErrorBox message={state.error} onRetry={state.reload} />;
-  const { accounts, checkins, reviews } = state.data!;
-  const summary = summarizeTracking(accounts, checkins);
+  const { accounts, checkins, reviews, withdrawals, profile } = state.data!;
+  const summary = summarizeTracking(accounts, checkins, new Date(), withdrawals);
+  const source = withdrawalSource(accounts, (id) => platformById(id)?.envelope);
+  const nextOut =
+    profile && source?.fundedOn
+      ? nextWithdrawalOn(
+          profile.answers,
+          source.fundedOn,
+          withdrawals.filter((w) => w.platformId === source.platformId).at(-1)?.doneOn ?? null,
+        )
+      : null;
   const start = firstFundedOn(accounts);
 
   if (!start || summary.accounts.length === 0) {
@@ -101,6 +115,20 @@ export function SuiviPage() {
       )}
 
       <TrackingFigures summary={summary} />
+
+      {nextOut && (
+        <section className="card space-y-2">
+          <h2 className="font-semibold">{isWithdrawalDue(nextOut) ? 'C’est le moment de ton retrait' : 'Ton prochain retrait'}</h2>
+          <p className="text-sm text-stone-600 dark:text-stone-400">
+            {isWithdrawalDue(nextOut)
+              ? `Échéance du ${formatDate(nextOut)} : on calcule ensemble les gains à retirer et l’impôt.`
+              : `Prévu le ${formatDate(nextOut)}. Tu peux déjà voir ce que ça donnerait aujourd’hui.`}
+          </p>
+          <Link to="/retrait" className={isWithdrawalDue(nextOut) ? 'btn-primary' : 'btn-secondary'}>
+            {isWithdrawalDue(nextOut) ? 'Préparer mon retrait' : 'Voir mon retrait'}
+          </Link>
+        </section>
+      )}
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Régularité</h2>

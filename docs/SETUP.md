@@ -134,6 +134,14 @@ Rien d'autre à faire : la clé Resend déjà rangée dans le coffre est réutil
 
 Le taux du Livret A utilisé pour la comparaison est écrit dans le code avec sa date (`src/domain/tracking.ts`). Il change le 1er février et le 1er août : après la prochaine révision, l'app affiche un avertissement jusqu'à sa mise à jour.
 
+## 11. Phase 6 : retraits
+
+Supabase > **SQL Editor** > **New query** : colle tout le contenu de [`supabase/migrations/20261204000000_retraits.sql`](../supabase/migrations/20261204000000_retraits.sql), puis **Run**. Le script crée la table des retraits et met à jour le rappel du mois : à l'échéance de retrait (selon le rythme de ton profil), l'e-mail du mois le signale avec un lien vers l'écran « Mon retrait ».
+
+Pour vérifier, `select public.send_monthly_reminders(true);` doit toujours renvoyer `1`.
+
+Les règles fiscales utilisées pour l'estimation (prélèvements sociaux, impôt, abattement) sont écrites dans `src/domain/withdrawals.ts` avec leur date de relevé.
+
 ## Développer en local
 
 ```bash

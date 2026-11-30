@@ -60,6 +60,7 @@ export function BilanPage() {
       accounts: await repo.listAccounts(),
       checkins: await repo.listAllCheckins(),
       reviews: await repo.listReviews(),
+      withdrawals: await repo.listWithdrawals(),
     }),
     [repo],
   );
@@ -71,8 +72,8 @@ export function BilanPage() {
 
   if (state.loading) return <Loading />;
   if (state.error) return <ErrorBox message={state.error} onRetry={state.reload} />;
-  const { plan, accounts, checkins, reviews } = state.data!;
-  const summary = summarizeTracking(accounts, checkins);
+  const { plan, accounts, checkins, reviews, withdrawals } = state.data!;
+  const summary = summarizeTracking(accounts, checkins, new Date(), withdrawals);
   const start = firstFundedOn(accounts);
 
   if (!plan || !start || summary.accounts.length === 0) {

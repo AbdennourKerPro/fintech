@@ -26,14 +26,16 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
 
 /** Les chiffres clés : versé, valeur, gain, et la même chose sur un Livret A. */
 export function TrackingFigures({ summary, today = new Date() }: { summary: TrackingSummary; today?: Date }) {
-  const gain = summary.value === null ? null : summary.value - summary.depositedWithValue;
-  const livretGain = summary.livretAWithValue - summary.depositedWithValue;
+  // Les retraits comptent comme de l'argent gagné ou rendu : on les rajoute des deux côtés.
+  const gain = summary.value === null ? null : summary.value + summary.withdrawnWithValue - summary.depositedWithValue;
+  const livretGain = summary.livretAWithValue + summary.withdrawnWithValue - summary.depositedWithValue;
   const partial = summary.value !== null && summary.missingValue.length > 0;
   const text = verdictText(summary, today);
   return (
     <section className="card space-y-3">
       <dl className="space-y-2 text-sm">
         <Row label="Total versé" value={formatEuros(summary.deposited)} strong />
+        {summary.withdrawn > 0 && <Row label="Total retiré" value={formatEuros(summary.withdrawn)} />}
         {summary.value !== null && (
           <>
             <Row label={partial ? 'Valeur des comptes renseignés' : 'Valeur aujourd’hui'} value={formatEuros(summary.value)} strong />

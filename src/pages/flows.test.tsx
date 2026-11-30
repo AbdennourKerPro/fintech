@@ -259,3 +259,67 @@ describe('Suivi et bilan', () => {
     expect(repo.state.reviews[0]).toMatchObject({ doneOn: '2026-11-30', situationChanged: true, note: 'Prime en mars' });
   });
 });
+
+describe('Retrait', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2028, 11, 15, 12));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('calcule les gains à retirer, l’impôt, et enregistre la demande', async () => {
+    const { RetraitPage } = await import('./RetraitPage');
+    const { emptyAccount, markFunded } = await import('../domain/accounts');
+    const repo = memoryRepo({
+      accounts: [
+        markFunded(emptyAccount('trade_republic_pea'), '2026-12-02', 600),
+        markFunded(emptyAccount('linxea_spirit_2'), '2026-12-10', 1800),
+      ],
+      checkins: [
+        { month: '2028-11-01', platformId: 'linxea_spirit_2', planned: 120, status: 'saute', deposited: 0, reportedValue: 2000 },
+      ],
+    });
+    await repo.validateProfile(completeAnswers({ rhythm: '2ans', rule: 'gains' }));
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <RepoProvider repo={repo}>
+          <RetraitPage />
+        </RepoProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText(/C’est le moment de ton retrait \(échéance du 10 décembre 2028\)/)).toBeInTheDocument();
+    // Valeur 2 000, versé 1 800 : 200 € de gains, tous retirés.
+    expect(await screen.findByDisplayValue('200')).toBe(screen.getByLabelText(/Montant que tu retires/));
+    // 10 % de gains dans le retrait : 20 €, soit 3,44 € + 2,56 € d'impôts.
+    expect(screen.getByText(/194\s€/)).toBeInTheDocument();
+    expect(screen.getByText(/Rachat partiel/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'J’ai fait la demande' }));
+    expect(await screen.findByRole('heading', { name: 'Retrait noté' })).toBeInTheDocument();
+    expect(screen.getByText(/Prochain retrait prévu le 10 décembre 2030/)).toBeInTheDocument();
+    expect(repo.state.withdrawals[0]).toMatchObject({ platformId: 'linxea_spirit_2', amount: 200, valueBefore: 2000, gainPart: 20 });
+  });
+
+  it('ne touche pas au capital quand il n’y a pas de gains', async () => {
+    const { RetraitPage } = await import('./RetraitPage');
+    const { emptyAccount, markFunded } = await import('../domain/accounts');
+    const repo = memoryRepo({
+      accounts: [markFunded(emptyAccount('linxea_spirit_2'), '2026-12-10', 1800)],
+      checkins: [
+        { month: '2028-11-01', platformId: 'linxea_spirit_2', planned: 120, status: 'saute', deposited: 0, reportedValue: 1700 },
+      ],
+    });
+    await repo.validateProfile(completeAnswers({ rhythm: '2ans', rule: 'gains' }));
+    render(
+      <MemoryRouter>
+        <RepoProvider repo={repo}>
+          <RetraitPage />
+        </RepoProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText(/Pas de gains à retirer pour l’instant/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'J’ai fait la demande' })).not.toBeInTheDocument();
+  });
+});
