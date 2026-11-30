@@ -1,17 +1,18 @@
 import { Link } from 'react-router-dom';
 import { ProfileSummary } from '../components/ProfileSummary';
 import { ErrorBox, Loading, Notice } from '../components/ui';
-import { formatDate } from '../domain/profile';
+import { ENVELOPE_LABELS } from '../domain/allocation';
+import { formatDate, formatEuros } from '../domain/profile';
 import { useRepo } from '../lib/repoContext';
 import { useAsync } from '../lib/useAsync';
 
 export function ProfilePage() {
   const repo = useRepo();
-  const state = useAsync(() => repo.getProfile(), [repo]);
+  const state = useAsync(async () => ({ profile: await repo.getProfile(), plans: await repo.listPlans() }), [repo]);
 
   if (state.loading) return <Loading />;
   if (state.error) return <ErrorBox message={state.error} onRetry={state.reload} />;
-  const profile = state.data;
+  const { profile, plans } = state.data!;
 
   if (!profile) {
     return (
@@ -39,13 +40,31 @@ export function ProfilePage() {
         <ProfileSummary answers={profile.answers} />
       </div>
       {profile.status === 'validated' ? (
-        <Link to="/plan" className="btn-primary">
-          Voir mon plan
-        </Link>
+        <>
+          <Link to="/profil/ajuster" className="btn-primary">
+            Ajuster mon profil
+          </Link>
+          <Link to="/plan" className="btn-secondary">
+            Voir mon plan
+          </Link>
+        </>
       ) : (
         <Link to="/profil/questionnaire" className="btn-primary">
           Reprendre et valider
         </Link>
+      )}
+      {plans.length > 1 && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Historique de ton plan</h2>
+          <ul className="card space-y-1 text-sm">
+            {plans.map((p) => (
+              <li key={p.id}>
+                <strong>{formatDate(p.createdAt)}</strong> : {formatEuros(p.allocation.monthly)} par mois,{' '}
+                {p.allocation.pockets.map((k) => `${ENVELOPE_LABELS[k.envelope]} ${k.pct} %`).join(', ')}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

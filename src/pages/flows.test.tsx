@@ -255,7 +255,7 @@ describe('Suivi et bilan', () => {
     await user.click(screen.getByRole('button', { name: 'Terminer mon bilan' }));
     expect(await screen.findByRole('heading', { name: 'Bilan enregistré' })).toBeInTheDocument();
     expect(screen.getByText(/Prochain bilan le 4 mai 2027/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Mettre à jour mon profil' })).toHaveAttribute('href', '/profil');
+    expect(screen.getByRole('link', { name: 'Mettre à jour mon profil' })).toHaveAttribute('href', '/profil/ajuster');
     expect(repo.state.reviews[0]).toMatchObject({ doneOn: '2026-11-30', situationChanged: true, note: 'Prime en mars' });
   });
 });
@@ -321,5 +321,43 @@ describe('Retrait', () => {
     );
     expect(await screen.findByText(/Pas de gains à retirer pour l’instant/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'J’ai fait la demande' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Ajuster le profil', () => {
+  it('montre l’effet sur le plan, puis enregistre profil et plan', async () => {
+    const { AjusterPage } = await import('./AjusterPage');
+    const { computeAllocation } = await import('../domain/allocation');
+    const { emptyAccount, markFunded } = await import('../domain/accounts');
+    const answers = completeAnswers({ monthly: 300, initial: 0, rhythm: '2ans' });
+    const repo = memoryRepo({
+      accounts: [markFunded(emptyAccount('trade_republic_pea'), '2026-12-02', 600), markFunded(emptyAccount('linxea_spirit_2'), '2026-12-10', 500)],
+    });
+    const v = await repo.validateProfile(answers);
+    await repo.savePlan(computeAllocation(answers), v);
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <RepoProvider repo={repo}>
+          <AjusterPage />
+        </RepoProvider>
+      </MemoryRouter>,
+    );
+
+    const input = await screen.findByLabelText(/Montant mensuel/);
+    await user.clear(input);
+    await user.type(input, '400');
+    expect(await screen.findByText(/passe ton versement programmé de 180\s€ à 240\s€/)).toBeInTheDocument();
+    expect(screen.getByText(/passe ton versement programmé de 120\s€ à 160\s€/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Valider ces changements' }));
+    expect(screen.getByText('Choisis la raison du changement.')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Mes revenus ont augmenté' }));
+    await user.click(screen.getByRole('button', { name: 'Valider ces changements' }));
+
+    expect(await screen.findByRole('heading', { name: 'Profil et plan mis à jour' })).toBeInTheDocument();
+    expect(repo.state.profile?.answers.monthly).toBe(400);
+    expect(repo.state.plans).toHaveLength(2);
+    expect(repo.state.plans.at(-1)?.allocation.monthly).toBe(400);
   });
 });

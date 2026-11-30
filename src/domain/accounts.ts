@@ -40,6 +40,19 @@ export function emptyAccount(platformId: PlatformId): AccountRecord {
   };
 }
 
+/**
+ * Plateforme d'une poche : celle où un compte est déjà commencé pour cette enveloppe
+ * (même si le montant a changé depuis), sinon la plateforme conseillée.
+ */
+export function platformForPocket(pocket: Pocket, accounts: AccountRecord[]): Platform {
+  const started = accounts
+    .filter((a) => a.status !== 'a_ouvrir')
+    .map((a) => ({ a, p: PLATFORMS.find((p) => p.id === a.platformId) }))
+    .filter((x): x is { a: AccountRecord; p: Platform } => !!x.p && x.p.envelope === pocket.envelope)
+    .sort((x, y) => STATUS_ORDER.indexOf(y.a.status) - STATUS_ORDER.indexOf(x.a.status));
+  return started[0]?.p ?? recommendedPlatform(pocket);
+}
+
 export interface AccountToOpen {
   platform: Platform;
   pocket: Pocket;
@@ -53,7 +66,7 @@ export interface AccountToOpen {
 export function accountsToOpen(pockets: Pocket[], accounts: AccountRecord[]): AccountToOpen[] {
   return pockets
     .map((pocket) => {
-      const platform = recommendedPlatform(pocket);
+      const platform = platformForPocket(pocket, accounts);
       const account = accounts.find((a) => a.platformId === platform.id) ?? emptyAccount(platform.id);
       return { platform, pocket, account };
     })
