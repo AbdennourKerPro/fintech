@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { AccountRecord } from '../domain/accounts';
 import type { Allocation } from '../domain/allocation';
 import { normalizeAnswers, type ProfileAnswers } from '../domain/profile';
 
@@ -28,6 +29,8 @@ export interface Repo {
   getLatestPlan(): Promise<PlanRecord | null>;
   savePlan(allocation: Allocation, profileVersionId: string | null): Promise<PlanRecord>;
   getLatestProfileVersionId(): Promise<string | null>;
+  listAccounts(): Promise<AccountRecord[]>;
+  saveAccount(account: AccountRecord): Promise<void>;
 }
 
 function fail(action: string, error: { message: string } | null): never {
@@ -124,17 +127,59 @@ export function supabaseRepo(client: SupabaseClient, userId: string): Repo {
       if (error || !data) fail('enregistrer ton plan', error);
       return { id: data.id, allocation, profileVersionId, createdAt: data.created_at };
     },
+
+    async listAccounts() {
+      const { data, error } = await client
+        .from('accounts')
+        .select('platform_id, status, done_steps, submitted_at, opened_on, funded_on, first_deposit')
+        .eq('user_id', userId);
+      if (error) fail('lire tes comptes', error);
+      return (data ?? []).map((r) => ({
+        platformId: r.platform_id,
+        status: r.status,
+        doneSteps: r.done_steps ?? [],
+        submittedAt: r.submitted_at,
+        openedOn: r.opened_on,
+        fundedOn: r.funded_on,
+        firstDeposit: r.first_deposit === null ? null : Number(r.first_deposit),
+      }));
+    },
+
+    async saveAccount(a) {
+      const { error } = await client.from('accounts').upsert(
+        {
+          user_id: userId,
+          platform_id: a.platformId,
+          status: a.status,
+          done_steps: a.doneSteps,
+          submitted_at: a.submittedAt,
+          opened_on: a.openedOn,
+          funded_on: a.fundedOn,
+          first_deposit: a.firstDeposit,
+        },
+        { onConflict: 'user_id,platform_id' },
+      );
+      if (error) fail('enregistrer ton compte', error);
+    },
   };
 }
 
 /** Implémentation en mémoire, pour les tests. */
-export function memoryRepo(initial: { profile?: ProfileRecord | null; plan?: PlanRecord | null } = {}): Repo & {
-  state: { profile: ProfileRecord | null; plans: PlanRecord[]; versions: { id: string; answers: ProfileAnswers }[] };
+export function memoryRepo(
+  initial: { profile?: ProfileRecord | null; plan?: PlanRecord | null; accounts?: AccountRecord[] } = {},
+): Repo & {
+  state: {
+    profile: ProfileRecord | null;
+    plans: PlanRecord[];
+    versions: { id: string; answers: ProfileAnswers }[];
+    accounts: AccountRecord[];
+  };
 } {
   const state = {
     profile: initial.profile ?? null,
     plans: initial.plan ? [initial.plan] : ([] as PlanRecord[]),
     versions: [] as { id: string; answers: ProfileAnswers }[],
+    accounts: structuredClone(initial.accounts ?? []),
   };
   let seq = 0;
   const now = () => new Date().toISOString();
@@ -168,6 +213,12 @@ export function memoryRepo(initial: { profile?: ProfileRecord | null; plan?: Pla
       const plan = { id: `p${++seq}`, allocation, profileVersionId, createdAt: now() };
       state.plans.push(plan);
       return plan;
+    },
+    async listAccounts() {
+      return structuredClone(state.accounts);
+    },
+    async saveAccount(account) {
+      state.accounts = [...state.accounts.filter((a) => a.platformId !== account.platformId), structuredClone(account)];
     },
   };
 }

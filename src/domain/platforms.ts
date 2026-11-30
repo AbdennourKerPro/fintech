@@ -51,7 +51,7 @@ export const PLATFORMS: Platform[] = [
     name: 'Trade Republic',
     envelope: 'pea',
     role: 'principal',
-    pitch: 'Plan d’investissement ETF gratuit chaque mois, en fractions de parts, tout depuis l’application mobile.',
+    pitch: 'Plan d’investissement ETF gratuit chaque mois, sans minimum annoncé, tout depuis l’application mobile.',
     fees: [
       'Tenue de compte : 0 €',
       'Plan d’investissement programmé sur ETF : 0 € par achat',

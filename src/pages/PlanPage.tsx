@@ -186,7 +186,12 @@ export function PlanPage() {
 
       <section className="space-y-3">
         {validatedOn ? (
-          <Notice level="info">Répartition validée le {formatDate(validatedOn)}.</Notice>
+          <>
+            <Notice level="info">Répartition validée le {formatDate(validatedOn)}.</Notice>
+            <Link to="/comptes" className="btn-primary">
+              Ouvrir mes comptes
+            </Link>
+          </>
         ) : (
           <button type="button" className="btn-primary" disabled={saving || blocking} onClick={() => void save()}>
             {saving ? 'Enregistrement…' : 'Valider cette répartition'}

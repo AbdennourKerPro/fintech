@@ -99,6 +99,16 @@ Chaque lundi vers 7 h, et à chaque publication, GitHub relit gratuitement les p
 
 Si un tarif attendu n'apparaît plus sur sa page, une issue « Tarifs à revérifier » s'ouvre sur le dépôt et GitHub t'envoie un e-mail. L'app affiche alors « à revérifier » sous la plateforme concernée, jusqu'à la mise à jour du catalogue.
 
+## 8. Phase 3 : créer la table des comptes
+
+À faire une seule fois, après la fusion de la phase 3 :
+
+1. Supabase > **SQL Editor** > **New query**.
+2. Colle tout le contenu de [`supabase/migrations/20261201000000_comptes.sql`](../supabase/migrations/20261201000000_comptes.sql), puis **Run**.
+3. Dans **Table Editor**, la table `accounts` apparaît, marquée « RLS enabled ».
+
+Sans cette étape, l'écran « Mes comptes » affiche une erreur de lecture.
+
 ## Développer en local
 
 ```bash
