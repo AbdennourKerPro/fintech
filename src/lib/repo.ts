@@ -174,7 +174,16 @@ export function supabaseRepo(client: SupabaseClient, userId: string): Repo {
         .eq('user_id', userId)
         .maybeSingle();
       if (error) fail('lire tes réglages', error);
-      return data ? { reminderDay: data.reminder_day, emailEnabled: data.email_enabled } : { ...DEFAULT_SETTINGS };
+      if (data) return { reminderDay: data.reminder_day, emailEnabled: data.email_enabled };
+      // Pas encore de réglages : on enregistre ceux par défaut, sinon aucun rappel ne partirait.
+      const { error: e2 } = await client
+        .from('settings')
+        .upsert(
+          { user_id: userId, reminder_day: DEFAULT_SETTINGS.reminderDay, email_enabled: DEFAULT_SETTINGS.emailEnabled },
+          { onConflict: 'user_id' },
+        );
+      if (e2) fail('enregistrer tes réglages', e2);
+      return { ...DEFAULT_SETTINGS };
     },
 
     async saveSettings(st) {
