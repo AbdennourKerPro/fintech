@@ -191,3 +191,71 @@ describe('Point du mois', () => {
     expect(repo.state.settings.reminderDay).toBe(12);
   });
 });
+
+describe('Suivi et bilan', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 30, 12));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  async function setup() {
+    const { computeAllocation } = await import('../domain/allocation');
+    const { emptyAccount, markFunded } = await import('../domain/accounts');
+    const answers = completeAnswers({ monthly: 300, initial: 1000 });
+    const repo = memoryRepo({
+      accounts: [markFunded(emptyAccount('trade_republic_pea'), '2026-05-04', 600)],
+      checkins: [
+        { month: '2026-06-01', platformId: 'trade_republic_pea', planned: 180, status: 'fait', deposited: 180, reportedValue: null },
+        { month: '2026-07-01', platformId: 'trade_republic_pea', planned: 180, status: 'saute', deposited: 0, reportedValue: null },
+        { month: '2026-11-01', platformId: 'trade_republic_pea', planned: 180, status: 'fait', deposited: 180, reportedValue: 1050 },
+      ],
+    });
+    await repo.validateProfile(answers);
+    await repo.savePlan(computeAllocation(answers), 'v1');
+    return repo;
+  }
+
+  it('montre les chiffres, la comparaison au Livret A et le bilan dû', async () => {
+    const { SuiviPage } = await import('./SuiviPage');
+    const repo = await setup();
+    render(
+      <MemoryRouter>
+        <RepoProvider repo={repo}>
+          <SuiviPage />
+        </RepoProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('heading', { name: 'Mon suivi' })).toBeInTheDocument();
+    expect(screen.getByText('960 €')).toBeInTheDocument();
+    // Gain sur le PEA dont la valeur est connue : 1 050 − 960.
+    expect(screen.getAllByText(/^\+\s90\s€$/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Tu fais mieux que le Livret A/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'C’est l’heure de ton bilan' })).toBeInTheDocument();
+    expect(screen.getByText(/2 versements notés sur 6 mois prévus/)).toBeInTheDocument();
+    expect(screen.getByText('4 mai 2031')).toBeInTheDocument();
+  });
+
+  it('enregistre le bilan et renvoie vers le profil si la situation a changé', async () => {
+    const { BilanPage } = await import('./BilanPage');
+    const repo = await setup();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <RepoProvider repo={repo}>
+          <BilanPage />
+        </RepoProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('heading', { name: 'Ton bilan' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Terminer mon bilan' }));
+    expect(screen.getByText('Dis-moi si ta situation a changé.')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /Quelque chose a changé/ }));
+    await user.type(screen.getByRole('textbox'), 'Prime en mars');
+    await user.click(screen.getByRole('button', { name: 'Terminer mon bilan' }));
+    expect(await screen.findByRole('heading', { name: 'Bilan enregistré' })).toBeInTheDocument();
+    expect(screen.getByText(/Prochain bilan le 4 mai 2027/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mettre à jour mon profil' })).toHaveAttribute('href', '/profil');
+    expect(repo.state.reviews[0]).toMatchObject({ doneOn: '2026-11-30', situationChanged: true, note: 'Prime en mars' });
+  });
+});

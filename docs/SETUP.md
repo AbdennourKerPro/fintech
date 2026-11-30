@@ -126,6 +126,14 @@ Le rappel est envoyé par Supabase lui-même, chaque matin, via l'API de Resend.
 
 Le rappel part ensuite le jour choisi dans l'écran « Point du mois » (le 5 par défaut), vers 8 h.
 
+## 10. Phase 5 : suivi et bilan
+
+Supabase > **SQL Editor** > **New query** : colle tout le contenu de [`supabase/migrations/20261203000000_suivi.sql`](../supabase/migrations/20261203000000_suivi.sql), puis **Run**. Le script crée la table des bilans et met à jour le rappel du mois : quand un bilan est dû (6, 12, 18 et 24 mois après ton premier versement, puis tous les ans), l'e-mail du mois le signale avec un lien vers l'écran « Bilan ».
+
+Rien d'autre à faire : la clé Resend déjà rangée dans le coffre est réutilisée. Pour vérifier, `select public.send_monthly_reminders(true);` doit toujours renvoyer `1`.
+
+Le taux du Livret A utilisé pour la comparaison est écrit dans le code avec sa date (`src/domain/tracking.ts`). Il change le 1er février et le 1er août : après la prochaine révision, l'app affiche un avertissement jusqu'à sa mise à jour.
+
 ## Développer en local
 
 ```bash

@@ -26,7 +26,7 @@ npm run build   # build de production dans dist/ (avec 404.html pour la navigati
 - [x] Phase 2 : profil, répartition et plateformes avec tarifs vérifiés
 - [x] Phase 3 : ouverture des comptes (guides pas à pas et suivi)
 - [x] Phase 4 : point du mois, premier achat guidé et rappel par e-mail
-- [ ] Phase 5 : suivi et bilans
+- [x] Phase 5 : suivi et bilans
 - [ ] Phase 6 : retraits
 - [ ] Phase 7 : ajustement du profil
 

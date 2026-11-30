@@ -3,6 +3,7 @@ import type { AccountRecord } from '../domain/accounts';
 import type { Allocation } from '../domain/allocation';
 import { type CheckinRecord, DEFAULT_SETTINGS, type Settings } from '../domain/checkin';
 import { normalizeAnswers, type ProfileAnswers } from '../domain/profile';
+import type { ReviewRecord } from '../domain/tracking';
 
 export type ProfileStatus = 'draft' | 'validated';
 
@@ -36,6 +37,22 @@ export interface Repo {
   saveSettings(settings: Settings): Promise<void>;
   listCheckins(month: string): Promise<CheckinRecord[]>;
   saveCheckin(checkin: CheckinRecord): Promise<void>;
+  /** Tous les points du mois, du plus ancien au plus récent. */
+  listAllCheckins(): Promise<CheckinRecord[]>;
+  /** Bilans, du plus récent au plus ancien. */
+  listReviews(): Promise<ReviewRecord[]>;
+  saveReview(review: ReviewRecord): Promise<void>;
+}
+
+function toCheckin(r: Record<string, any>): CheckinRecord {
+  return {
+    month: r.month,
+    platformId: r.platform_id,
+    planned: Number(r.planned),
+    status: r.status,
+    deposited: Number(r.deposited),
+    reportedValue: r.reported_value === null ? null : Number(r.reported_value),
+  };
 }
 
 function fail(action: string, error: { message: string } | null): never {
@@ -200,14 +217,44 @@ export function supabaseRepo(client: SupabaseClient, userId: string): Repo {
         .eq('user_id', userId)
         .eq('month', month);
       if (error) fail('lire ton point du mois', error);
+      return (data ?? []).map(toCheckin);
+    },
+
+    async listAllCheckins() {
+      const { data, error } = await client
+        .from('checkins')
+        .select('month, platform_id, planned, status, deposited, reported_value')
+        .eq('user_id', userId)
+        .order('month', { ascending: true });
+      if (error) fail('lire tes points du mois', error);
+      return (data ?? []).map(toCheckin);
+    },
+
+    async listReviews() {
+      const { data, error } = await client
+        .from('reviews')
+        .select('id, done_on, situation_changed, note, snapshot')
+        .eq('user_id', userId)
+        .order('done_on', { ascending: false });
+      if (error) fail('lire tes bilans', error);
       return (data ?? []).map((r) => ({
-        month: r.month,
-        platformId: r.platform_id,
-        planned: Number(r.planned),
-        status: r.status,
-        deposited: Number(r.deposited),
-        reportedValue: r.reported_value === null ? null : Number(r.reported_value),
+        id: r.id,
+        doneOn: r.done_on,
+        situationChanged: r.situation_changed,
+        note: r.note,
+        snapshot: r.snapshot,
       }));
+    },
+
+    async saveReview(r) {
+      const { error } = await client.from('reviews').insert({
+        user_id: userId,
+        done_on: r.doneOn,
+        situation_changed: r.situationChanged,
+        note: r.note,
+        snapshot: r.snapshot,
+      });
+      if (error) fail('enregistrer ton bilan', error);
     },
 
     async saveCheckin(c) {
@@ -230,7 +277,13 @@ export function supabaseRepo(client: SupabaseClient, userId: string): Repo {
 
 /** Implémentation en mémoire, pour les tests. */
 export function memoryRepo(
-  initial: { profile?: ProfileRecord | null; plan?: PlanRecord | null; accounts?: AccountRecord[] } = {},
+  initial: {
+    profile?: ProfileRecord | null;
+    plan?: PlanRecord | null;
+    accounts?: AccountRecord[];
+    checkins?: CheckinRecord[];
+    reviews?: ReviewRecord[];
+  } = {},
 ): Repo & {
   state: {
     profile: ProfileRecord | null;
@@ -239,6 +292,7 @@ export function memoryRepo(
     accounts: AccountRecord[];
     settings: Settings;
     checkins: CheckinRecord[];
+    reviews: ReviewRecord[];
   };
 } {
   const state = {
@@ -247,7 +301,8 @@ export function memoryRepo(
     versions: [] as { id: string; answers: ProfileAnswers }[],
     accounts: structuredClone(initial.accounts ?? []),
     settings: { ...DEFAULT_SETTINGS },
-    checkins: [] as CheckinRecord[],
+    checkins: structuredClone(initial.checkins ?? []),
+    reviews: structuredClone(initial.reviews ?? []),
   };
   let seq = 0;
   const now = () => new Date().toISOString();
@@ -302,6 +357,15 @@ export function memoryRepo(
         ...state.checkins.filter((x) => !(x.month === c.month && x.platformId === c.platformId)),
         structuredClone(c),
       ];
+    },
+    async listAllCheckins() {
+      return structuredClone([...state.checkins].sort((a, b) => a.month.localeCompare(b.month)));
+    },
+    async listReviews() {
+      return structuredClone([...state.reviews].sort((a, b) => b.doneOn.localeCompare(a.doneOn)));
+    },
+    async saveReview(r) {
+      state.reviews.push({ ...structuredClone(r), id: `r${++seq}` });
     },
   };
 }

@@ -242,7 +242,10 @@ export function PointPage() {
           {summary.done === summary.total && (
             <p className="text-sm text-stone-600 dark:text-stone-400">
               Point terminé : {formatEuros(summary.deposited)} versés ce mois-ci sur {formatEuros(summary.planned)} prévus. Rendez-vous
-              le mois prochain !
+              le mois prochain !{' '}
+              <Link to="/suivi" className="btn-link">
+                Voir mon suivi
+              </Link>
             </p>
           )}
         </>
