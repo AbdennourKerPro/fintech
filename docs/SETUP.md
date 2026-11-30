@@ -93,6 +93,12 @@ installée sur l'iPhone, donc ce modèle est nécessaire. Resend est gratuit pou
 
 Sans cette étape, les écrans « Mon profil » et « Ton plan » affichent une erreur de lecture.
 
+## 7. Vérification automatique des tarifs (rien à configurer)
+
+Chaque lundi vers 7 h, et à chaque publication, GitHub relit gratuitement les pages officielles de tarifs listées dans `src/data/fee-checks.json`. L'app affiche ensuite « vérifiés le … » sous chaque plateforme.
+
+Si un tarif attendu n'apparaît plus sur sa page, une issue « Tarifs à revérifier » s'ouvre sur le dépôt et GitHub t'envoie un e-mail. L'app affiche alors « à revérifier » sous la plateforme concernée, jusqu'à la mise à jour du catalogue.
+
 ## Développer en local
 
 ```bash

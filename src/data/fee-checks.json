@@ -1,0 +1,31 @@
+{
+  "_comment": "Pages officielles relues à chaque publication et chaque lundi. Chaque texte attendu doit encore figurer sur la page (comparaison sans espaces ni majuscules). Si un texte manque, les tarifs sont à revérifier.",
+  "bourse_direct_pea": {
+    "url": "https://www.boursedirect.fr/pdf/tarifs_bd.pdf",
+    "kind": "pdf",
+    "expect": [
+      "06 janvier 2026",
+      "0,99"
+    ]
+  },
+  "linxea_spirit_2": {
+    "url": "https://www.linxea.com/assurance-vie/linxea-spirit-2/",
+    "kind": "html",
+    "expect": [
+      "0,50 %",
+      "0,06 %",
+      "3,08 %",
+      "500 €"
+    ]
+  },
+  "lucya_cardif": {
+    "url": "https://lucya.com/assurance-vie/lucya-cardif/",
+    "kind": "html",
+    "expect": [
+      "0,50 %",
+      "0,10 %",
+      "2,75 %",
+      "50 €"
+    ]
+  }
+}

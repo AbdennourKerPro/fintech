@@ -76,6 +76,8 @@ describe('Plan', () => {
     expect(slider).toHaveValue('40');
     expect(screen.getByText('80 €')).toBeInTheDocument();
     expect(screen.getByText('120 €')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Assurance-vie : Lucya Cardif' })).toBeInTheDocument(); // 80 € par mois : sous le minimum de Linxea
+    expect(screen.getByRole('heading', { name: 'PEA : Trade Republic' })).toBeInTheDocument();
 
     // Simule un déplacement du curseur.
     const { fireEvent } = await import('@testing-library/react');

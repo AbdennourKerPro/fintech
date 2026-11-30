@@ -3,12 +3,16 @@ name: Publier sur GitHub Pages
 on:
   push:
     branches: [main]
+  # Chaque lundi vers 7 h (heure de Paris) : relit les pages de tarifs et republie.
+  schedule:
+    - cron: '0 6 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: pages
@@ -25,6 +29,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Vérifier les tarifs sur les pages officielles
+        run: node scripts/check-fees.mjs
+        continue-on-error: true
+        env:
+          OPEN_ISSUE: '1'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Construire l'app
         run: npm run build
         env:
