@@ -97,8 +97,8 @@ export function BilanPage() {
         <p>Prochain bilan le {formatDate(nextReviewOn(start, saved.doneOn))}. Le rappel du mois te le signalera.</p>
         {saved.situationChanged ? (
           <>
-            <p>Mets maintenant ton profil à jour : ton plan sera recalculé, et tu pourras le valider ou non.</p>
-            <Link to="/profil" className="btn-primary">
+            <p>Mets maintenant ton profil à jour : tu verras l’effet sur ton plan avant de valider.</p>
+            <Link to="/profil/ajuster" className="btn-primary">
               Mettre à jour mon profil
             </Link>
           </>

@@ -1,5 +1,4 @@
-import { STATUS_LABELS, accountsToOpen, nextAccount, platformById } from '../domain/accounts';
-import { recommendedPlatform } from '../domain/platforms';
+import { STATUS_LABELS, accountsToOpen, nextAccount, platformById, platformForPocket } from '../domain/accounts';
 import { Link } from 'react-router-dom';
 import { ErrorBox, Loading, Notice } from '../components/ui';
 import { POCKET_LABELS, ENVELOPE_LABELS } from '../domain/allocation';
@@ -8,10 +7,6 @@ import { useRepo } from '../lib/repoContext';
 import { firstFundedOn, isReviewDue } from '../domain/tracking';
 import { isWithdrawalDue, nextWithdrawalOn, withdrawalSource } from '../domain/withdrawals';
 import { useAsync } from '../lib/useAsync';
-
-const LATER = [
-  { phase: 7, title: 'Ajuster ton profil', text: 'Changer ton montant ou ton rythme et voir l’effet sur ton plan.' },
-];
 
 function NextAction() {
   const repo = useRepo();
@@ -103,7 +98,7 @@ function NextAction() {
         {plan.allocation.pockets.map((p) => (
           <li key={p.id} className="flex justify-between gap-3">
             <span>
-              {ENVELOPE_LABELS[p.envelope]} chez {recommendedPlatform(p).name}{' '}
+              {ENVELOPE_LABELS[p.envelope]} chez {platformForPocket(p, accounts).name}{' '}
               <span className="text-stone-500">({POCKET_LABELS[p.id]})</span>
             </span>
             <strong>{formatEuros(p.monthly)}</strong>
@@ -148,21 +143,6 @@ export function HomePage() {
       </section>
 
       <NextAction />
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">À venir</h2>
-        <ol className="space-y-3">
-          {LATER.map((step) => (
-            <li key={step.title} className="card">
-              <div className="flex items-baseline justify-between gap-3">
-                <h3 className="font-semibold">{step.title}</h3>
-                <span className="shrink-0 text-xs text-stone-500">Phase {step.phase}</span>
-              </div>
-              <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
     </div>
   );
 }

@@ -30,6 +30,8 @@ export interface Repo {
   /** Valide le profil et en garde une copie dans l'historique. Retourne l'id de la version. */
   validateProfile(answers: ProfileAnswers, reason?: string): Promise<string>;
   getLatestPlan(): Promise<PlanRecord | null>;
+  /** Plans validés, du plus récent au plus ancien. */
+  listPlans(): Promise<PlanRecord[]>;
   savePlan(allocation: Allocation, profileVersionId: string | null): Promise<PlanRecord>;
   getLatestProfileVersionId(): Promise<string | null>;
   listAccounts(): Promise<AccountRecord[]>;
@@ -142,6 +144,22 @@ export function supabaseRepo(client: SupabaseClient, userId: string): Repo {
         profileVersionId: data.profile_version_id,
         createdAt: data.created_at,
       };
+    },
+
+    async listPlans() {
+      const { data, error } = await client
+        .from('plans')
+        .select('id, allocation, profile_version_id, created_at')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (error) fail("lire l'historique de ton plan", error);
+      return (data ?? []).map((d) => ({
+        id: d.id,
+        allocation: d.allocation as Allocation,
+        profileVersionId: d.profile_version_id,
+        createdAt: d.created_at,
+      }));
     },
 
     async savePlan(allocation, profileVersionId) {
@@ -367,6 +385,9 @@ export function memoryRepo(
     },
     async getLatestPlan() {
       return state.plans.at(-1) ?? null;
+    },
+    async listPlans() {
+      return [...state.plans].reverse();
     },
     async savePlan(allocation, profileVersionId) {
       const plan = { id: `p${++seq}`, allocation, profileVersionId, createdAt: now() };

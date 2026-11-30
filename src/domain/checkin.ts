@@ -4,7 +4,8 @@
  */
 import type { AccountRecord } from './accounts';
 import type { Pocket } from './allocation';
-import { type Platform, type PlatformId, recommendedPlatform } from './platforms';
+import { platformForPocket } from './accounts';
+import type { Platform, PlatformId } from './platforms';
 
 export type CheckinStatus = 'fait' | 'probleme' | 'saute';
 
@@ -61,7 +62,8 @@ export interface PlannedDeposit {
 /** Versements prévus ce mois-ci : seulement sur les comptes déjà alimentés une première fois. */
 export function plannedDeposits(pockets: Pocket[], accounts: AccountRecord[]): PlannedDeposit[] {
   return pockets
-    .map((pocket) => ({ pocket, platform: recommendedPlatform(pocket) }))
+    .filter((pocket) => pocket.monthly > 0)
+    .map((pocket) => ({ pocket, platform: platformForPocket(pocket, accounts) }))
     .filter(({ platform }) => accounts.some((a) => a.platformId === platform.id && a.status === 'alimente'))
     .map(({ pocket, platform }) => ({ pocket, platform, planned: pocket.monthly }))
     .sort((a, b) => (a.platform.envelope === b.platform.envelope ? 0 : a.platform.envelope === 'pea' ? -1 : 1));
