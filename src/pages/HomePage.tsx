@@ -1,25 +1,32 @@
 import { STATUS_LABELS, accountsToOpen, nextAccount } from '../domain/accounts';
 import { recommendedPlatform } from '../domain/platforms';
 import { Link } from 'react-router-dom';
-import { ErrorBox, Loading } from '../components/ui';
+import { ErrorBox, Loading, Notice } from '../components/ui';
 import { POCKET_LABELS, ENVELOPE_LABELS } from '../domain/allocation';
 import { STEPS, formatEuros } from '../domain/profile';
 import { useRepo } from '../lib/repoContext';
+import { firstFundedOn, isReviewDue } from '../domain/tracking';
 import { useAsync } from '../lib/useAsync';
 
 const LATER = [
-  { phase: 5, title: 'Ton suivi', text: 'Combien tu as, comparé au Livret A, et le bilan tous les 6 mois.' },
+  { phase: 6, title: 'Tes retraits', text: 'Quand et combien retirer, en ne prenant que les gains.' },
+  { phase: 7, title: 'Ajuster ton profil', text: 'Changer ton montant ou ton rythme et voir l’effet sur ton plan.' },
 ];
 
 function NextAction() {
   const repo = useRepo();
   const state = useAsync(
-    async () => ({ profile: await repo.getProfile(), plan: await repo.getLatestPlan(), accounts: await repo.listAccounts() }),
+    async () => ({
+      profile: await repo.getProfile(),
+      plan: await repo.getLatestPlan(),
+      accounts: await repo.listAccounts(),
+      reviews: await repo.listReviews(),
+    }),
     [repo],
   );
   if (state.loading) return <Loading />;
   if (state.error) return <ErrorBox message={state.error} onRetry={state.reload} />;
-  const { profile, plan, accounts } = state.data!;
+  const { profile, plan, accounts, reviews } = state.data!;
 
   if (!profile) {
     return (
@@ -65,8 +72,17 @@ function NextAction() {
   }
 
   const next = nextAccount(accountsToOpen(plan.allocation.pockets, accounts));
+  const reviewDue = isReviewDue(firstFundedOn(accounts), reviews[0]?.doneOn ?? null);
   return (
     <div className="card space-y-3">
+      {reviewDue && (
+        <Notice level="attention">
+          C’est l’heure de ton bilan.{' '}
+          <Link to="/bilan" className="font-semibold underline">
+            Le faire maintenant
+          </Link>
+        </Notice>
+      )}
       <h2 className="text-lg font-semibold">Ton plan : {formatEuros(plan.allocation.monthly)} par mois</h2>
       <ul className="space-y-1 text-sm">
         {plan.allocation.pockets.map((p) => (
@@ -93,9 +109,14 @@ function NextAction() {
         <p className="text-sm text-stone-600 dark:text-stone-400">Tes comptes sont ouverts et alimentés.</p>
       )}
       {accounts.some((a) => a.status === 'alimente') && (
-        <Link to="/point" className={next ? 'btn-secondary' : 'btn-primary'}>
-          Faire mon point du mois
-        </Link>
+        <>
+          <Link to="/point" className={next ? 'btn-secondary' : 'btn-primary'}>
+            Faire mon point du mois
+          </Link>
+          <Link to="/suivi" className="btn-secondary">
+            Mon suivi
+          </Link>
+        </>
       )}
       <Link to="/plan" className="btn-secondary">
         Voir mon plan

@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { useAuth } from './lib/auth';
 import { AccountsPage } from './pages/AccountsPage';
+import { BilanPage } from './pages/BilanPage';
 import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
@@ -11,6 +12,7 @@ import { PointPage } from './pages/PointPage';
 import { PlanPage } from './pages/PlanPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { QuestionnairePage } from './pages/QuestionnairePage';
+import { SuiviPage } from './pages/SuiviPage';
 import { RepoProvider } from './lib/repoContext';
 import type { Repo } from './lib/repo';
 
@@ -35,6 +37,8 @@ export function App({ configured, repo }: { configured: boolean; repo?: Repo }) 
           <Route path="/comptes" element={<AccountsPage />} />
           <Route path="/comptes/:platformId" element={<GuidePage />} />
           <Route path="/point" element={<PointPage />} />
+          <Route path="/suivi" element={<SuiviPage />} />
+          <Route path="/bilan" element={<BilanPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </RepoProvider>
