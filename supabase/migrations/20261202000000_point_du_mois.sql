@@ -95,8 +95,13 @@ declare
 begin
   select decrypted_secret into api_key from vault.decrypted_secrets where name = 'resend_api_key' limit 1;
   if api_key is null then
-    raise notice 'Clé Resend absente du coffre (resend_api_key) : aucun rappel envoyé.';
+    if force then
+      raise exception 'Clé Resend absente du coffre : lance select vault.create_secret(''re_…'', ''resend_api_key'');';
+    end if;
     return 0;
+  end if;
+  if force and not exists (select 1 from public.settings where email_enabled) then
+    raise exception 'Aucun réglage de rappel actif : ouvre l''écran « Point du mois » de l''app, puis relance le test.';
   end if;
 
   for r in
