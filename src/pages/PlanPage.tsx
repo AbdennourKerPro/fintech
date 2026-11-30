@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ENVELOPE_LABELS, POCKET_LABELS, computeAllocation, type Pocket } from '../domain/allocation';
 import { formatDate, formatEuros } from '../domain/profile';
+import { PlatformSection } from '../components/PlatformSection';
 import { ErrorBox, Loading, Notice } from '../components/ui';
 import { useRepo } from '../lib/repoContext';
 import { useAsync } from '../lib/useAsync';
@@ -191,16 +192,13 @@ export function PlanPage() {
             {saving ? 'Enregistrement…' : 'Valider cette répartition'}
           </button>
         )}
-        <div className="card space-y-1 opacity-80">
-          <p className="font-semibold">Étape 2 : les plateformes</p>
-          <p className="text-sm text-stone-600 dark:text-stone-400">
-            Bientôt : les plateformes sans frais fixes pour chaque enveloppe, avec leurs tarifs vérifiés.
-          </p>
-        </div>
-        <Link to="/profil" className="btn-link">
-          Voir ou modifier mon profil
-        </Link>
       </section>
+
+      <PlatformSection pockets={allocation.pockets} />
+
+      <Link to="/profil" className="btn-link">
+        Voir ou modifier mon profil
+      </Link>
     </div>
   );
 }

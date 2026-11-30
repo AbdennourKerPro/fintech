@@ -1,3 +1,4 @@
+import { recommendedPlatform } from '../domain/platforms';
 import { Link } from 'react-router-dom';
 import { ErrorBox, Loading } from '../components/ui';
 import { POCKET_LABELS, ENVELOPE_LABELS } from '../domain/allocation';
@@ -67,14 +68,15 @@ function NextAction() {
         {plan.allocation.pockets.map((p) => (
           <li key={p.id} className="flex justify-between gap-3">
             <span>
-              {ENVELOPE_LABELS[p.envelope]} <span className="text-stone-500">({POCKET_LABELS[p.id]})</span>
+              {ENVELOPE_LABELS[p.envelope]} chez {recommendedPlatform(p).name}{' '}
+              <span className="text-stone-500">({POCKET_LABELS[p.id]})</span>
             </span>
             <strong>{formatEuros(p.monthly)}</strong>
           </li>
         ))}
       </ul>
       <p className="text-sm text-stone-600 dark:text-stone-400">
-        Prochaine étape : choisir tes plateformes, sans frais fixes (bientôt).
+        Prochaine étape : ouvrir tes comptes, avec un guide pas à pas (bientôt).
       </p>
       <Link to="/plan" className="btn-secondary">
         Voir mon plan
