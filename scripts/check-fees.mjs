@@ -67,7 +67,9 @@ async function checkOne(check) {
     const missing = missingTexts(text, check.expect);
     return missing.length ? { status: 'changed', missing } : { status: 'ok' };
   } catch (e) {
-    return { status: 'unreachable', error: e instanceof Error ? e.message : String(e) };
+    // fetch() cache la vraie cause (DNS, certificat…) dans e.cause.
+    const cause = e?.cause?.code ?? e?.cause?.message;
+    return { status: 'unreachable', error: `${e instanceof Error ? e.message : String(e)}${cause ? ` : ${cause}` : ''}` };
   }
 }
 
