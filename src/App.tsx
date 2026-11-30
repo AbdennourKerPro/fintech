@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { useAuth } from './lib/auth';
+import { AccountsPage } from './pages/AccountsPage';
+import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MissingConfigPage } from './pages/MissingConfigPage';
@@ -29,6 +31,8 @@ export function App({ configured, repo }: { configured: boolean; repo?: Repo }) 
           <Route path="/profil" element={<ProfilePage />} />
           <Route path="/profil/questionnaire" element={<QuestionnairePage />} />
           <Route path="/plan" element={<PlanPage />} />
+          <Route path="/comptes" element={<AccountsPage />} />
+          <Route path="/comptes/:platformId" element={<GuidePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </RepoProvider>

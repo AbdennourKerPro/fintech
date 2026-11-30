@@ -24,7 +24,7 @@ npm run build   # build de production dans dist/ (avec 404.html pour la navigati
 
 - [x] Phase 1 : socle (publication, domaine, connexion, accueil)
 - [x] Phase 2 : profil, répartition et plateformes avec tarifs vérifiés
-- [ ] Phase 3 : ouverture des comptes
+- [x] Phase 3 : ouverture des comptes (guides pas à pas et suivi)
 - [ ] Phase 4 : point mensuel et e-mails
 - [ ] Phase 5 : suivi et bilans
 - [ ] Phase 6 : retraits

@@ -104,3 +104,55 @@ describe('Plan', () => {
     expect(await screen.findByRole('link', { name: 'Commencer mon profil' })).toBeInTheDocument();
   });
 });
+
+describe('Ouverture des comptes', () => {
+  async function setup() {
+    const repo = memoryRepo();
+    await repo.validateProfile(completeAnswers({ monthly: 300, initial: 1000 }));
+    const { computeAllocation } = await import('../domain/allocation');
+    await repo.savePlan(computeAllocation(completeAnswers({ monthly: 300, initial: 1000 })), 'v1');
+    return repo;
+  }
+
+  it('liste les comptes dans l’ordre, PEA d’abord', async () => {
+    const { AccountsPage } = await import('./AccountsPage');
+    const repo = await setup();
+    render(
+      <MemoryRouter>
+        <RepoProvider repo={repo}>
+          <AccountsPage />
+        </RepoProvider>
+      </MemoryRouter>,
+    );
+    const headings = await screen.findAllByRole('heading', { level: 2 });
+    expect(headings.map((h) => h.textContent)).toEqual(['1. PEA chez Trade Republic', '2. Assurance-vie chez Linxea Spirit 2']);
+  });
+
+  it('enregistre les cases cochées puis suit le compte jusqu’au premier versement', async () => {
+    const { GuidePage } = await import('./GuidePage');
+    const repo = await setup();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/comptes/trade_republic_pea']}>
+        <RepoProvider repo={repo}>
+          <Routes>
+            <Route path="/comptes/:platformId" element={<GuidePage />} />
+          </Routes>
+        </RepoProvider>
+      </MemoryRouter>,
+    );
+
+    await user.click(await screen.findByRole('checkbox', { name: /Installe l’application/ }));
+    expect(repo.state.accounts[0]).toMatchObject({ status: 'en_cours', doneSteps: ['tr-app'] });
+
+    await user.click(screen.getByRole('button', { name: "J'ai envoyé mon dossier" }));
+    await user.click(await screen.findByRole('button', { name: 'Mon compte est validé' }));
+    expect(repo.state.accounts[0].status).toBe('ouvert');
+
+    expect(screen.getByText('600 €')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Montant versé/), '50');
+    await user.click(screen.getByRole('button', { name: 'Premier versement fait' }));
+    expect(await screen.findByText(/Ton PEA aura 5 ans le/)).toBeInTheDocument();
+    expect(repo.state.accounts[0]).toMatchObject({ status: 'alimente', firstDeposit: 50 });
+  });
+});

@@ -1,3 +1,4 @@
+import { STATUS_LABELS, accountsToOpen, nextAccount } from '../domain/accounts';
 import { recommendedPlatform } from '../domain/platforms';
 import { Link } from 'react-router-dom';
 import { ErrorBox, Loading } from '../components/ui';
@@ -7,16 +8,18 @@ import { useRepo } from '../lib/repoContext';
 import { useAsync } from '../lib/useAsync';
 
 const LATER = [
-  { phase: 3, title: 'Ouvrir tes comptes', text: 'Un guide pas à pas pour chaque plateforme.' },
   { phase: 4, title: 'Le point du mois', text: 'Investir chaque mois en 10 minutes, avec un rappel par e-mail.' },
 ];
 
 function NextAction() {
   const repo = useRepo();
-  const state = useAsync(async () => ({ profile: await repo.getProfile(), plan: await repo.getLatestPlan() }), [repo]);
+  const state = useAsync(
+    async () => ({ profile: await repo.getProfile(), plan: await repo.getLatestPlan(), accounts: await repo.listAccounts() }),
+    [repo],
+  );
   if (state.loading) return <Loading />;
   if (state.error) return <ErrorBox message={state.error} onRetry={state.reload} />;
-  const { profile, plan } = state.data!;
+  const { profile, plan, accounts } = state.data!;
 
   if (!profile) {
     return (
@@ -61,6 +64,7 @@ function NextAction() {
     );
   }
 
+  const next = nextAccount(accountsToOpen(plan.allocation.pockets, accounts));
   return (
     <div className="card space-y-3">
       <h2 className="text-lg font-semibold">Ton plan : {formatEuros(plan.allocation.monthly)} par mois</h2>
@@ -75,9 +79,21 @@ function NextAction() {
           </li>
         ))}
       </ul>
-      <p className="text-sm text-stone-600 dark:text-stone-400">
-        Prochaine étape : ouvrir tes comptes, avec un guide pas à pas (bientôt).
-      </p>
+      {next ? (
+        <>
+          <p className="text-sm text-stone-600 dark:text-stone-400">
+            Prochaine étape : {next.platform.envelope === 'pea' ? 'ton PEA' : 'ton assurance-vie'} chez {next.platform.name} (
+            {STATUS_LABELS[next.account.status].toLowerCase()}).
+          </p>
+          <Link to={next.account.status === 'a_ouvrir' ? '/comptes' : `/comptes/${next.platform.id}`} className="btn-primary">
+            {next.account.status === 'a_ouvrir' ? 'Ouvrir mes comptes' : 'Continuer'}
+          </Link>
+        </>
+      ) : (
+        <p className="text-sm text-stone-600 dark:text-stone-400">
+          Tes comptes sont ouverts et alimentés. Prochaine étape, bientôt : le point du mois.
+        </p>
+      )}
       <Link to="/plan" className="btn-secondary">
         Voir mon plan
       </Link>
