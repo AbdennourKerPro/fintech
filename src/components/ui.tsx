@@ -96,9 +96,9 @@ export function EuroInput({
 
 export function Notice({ level, children }: { level: 'bloquant' | 'attention' | 'info'; children: ReactNode }) {
   const styles = {
-    bloquant: 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100',
-    attention: 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100',
-    info: 'border-brand-100 bg-brand-50 text-brand-800 dark:border-brand-800 dark:bg-stone-900 dark:text-brand-100',
+    bloquant: 'border-red-400/40 bg-red-500/10 text-red-100',
+    attention: 'border-amber-300/40 bg-amber-400/10 text-amber-100',
+    info: 'border-brand-600/50 bg-brand-700/20 text-stone-100',
   }[level];
   return (
     <div role={level === 'bloquant' ? 'alert' : 'note'} className={`rounded-xl border p-3 text-sm ${styles}`}>

@@ -3,38 +3,49 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
 body {
-  @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  @apply bg-stone-950 font-sans text-stone-100 antialiased;
+  /* Un léger halo bleu cosmique en haut de l'écran, sur le violet profond. */
+  background-image:
+    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(74, 78, 143, 0.45), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 100% 100%, rgba(164, 144, 194, 0.08), transparent 70%);
+  background-attachment: fixed;
+  min-height: 100vh;
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
 }
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900;
+    @apply rounded-2xl border border-stone-800 bg-stone-900/80 p-5 shadow-lg shadow-black/20 backdrop-blur;
   }
   .btn-primary {
-    @apply inline-flex w-full items-center justify-center rounded-xl bg-brand-700 px-4 py-3 font-semibold text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-brand-700 to-brand-600 px-4 py-3 font-semibold text-white shadow-md shadow-brand-800/40 transition hover:from-brand-600 hover:to-brand-600 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-link {
-    @apply text-sm font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-100;
+    @apply text-sm font-medium text-galaxy-lavender underline-offset-4 hover:text-stone-100 hover:underline;
   }
   .input {
-    @apply w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:border-stone-700 dark:bg-stone-900;
+    @apply w-full rounded-xl border border-stone-700 bg-stone-950/60 px-4 py-3 text-base text-stone-100 outline-none placeholder:text-stone-600 focus:border-galaxy-lavender focus:ring-2 focus:ring-brand-700/60;
   }
 }
 
 @layer components {
   .choice {
-    @apply block w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-left transition hover:border-brand-600 dark:border-stone-700 dark:bg-stone-900;
+    @apply block w-full rounded-xl border border-stone-700 bg-stone-950/40 px-4 py-3 text-left transition hover:border-galaxy-lavender;
   }
   .choice-selected {
-    @apply border-brand-700 bg-brand-50 ring-2 ring-brand-100 dark:border-brand-100 dark:bg-stone-800 dark:ring-brand-800;
+    @apply border-galaxy-lavender bg-brand-700/30 ring-2 ring-brand-700/60;
   }
   .btn-secondary {
-    @apply inline-flex w-full items-center justify-center rounded-xl border border-stone-300 px-4 py-3 font-semibold transition hover:bg-stone-100 disabled:opacity-60 dark:border-stone-700 dark:hover:bg-stone-800;
+    @apply inline-flex w-full items-center justify-center rounded-xl border border-stone-700 px-4 py-3 font-semibold text-stone-100 transition hover:border-galaxy-lavender hover:bg-stone-800 disabled:opacity-60;
   }
 }
