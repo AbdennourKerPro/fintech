@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '../lib/auth';
 
 type Step = 'email' | 'code';
@@ -10,6 +10,12 @@ export function LoginPage() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const hasRequestedCode = useRef(false);
+
+  useEffect(() => {
+    if (hasRequestedCode.current) field.current?.focus();
+  }, [step]);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -27,6 +33,7 @@ export function LoginPage() {
     e.preventDefault();
     void run(async () => {
       await sendCode(email.trim());
+      hasRequestedCode.current = true;
       setStep('code');
     });
   }
@@ -47,32 +54,34 @@ export function LoginPage() {
         </svg>
         <p className="font-display text-[2.6rem] font-semibold leading-none text-stone-50">Fin</p>
         <h1 className="text-stone-300">Connexion</h1>
-        <p className="text-[15px] text-stone-400">
+        <p className="break-words text-[15px] text-stone-400">
           {step === 'email' ? "Pas de mot de passe : on t'envoie un code par e-mail." : `Saisis le code reçu sur ${email}.`}
         </p>
       </div>
 
       {step === 'email' ? (
-        <form onSubmit={onSendCode} className="space-y-4">
+        <form key="email" onSubmit={onSendCode} aria-busy={busy} className="space-y-4">
           <label className="block space-y-1">
             <span className="text-[15px] text-stone-300">Adresse e-mail</span>
-            <input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input ref={field} className="input" type="email" autoComplete="email" required readOnly={busy} value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <button type="submit" className="btn-primary" disabled={busy || !email}>
             {busy ? 'Envoi…' : 'Recevoir un code'}
           </button>
         </form>
       ) : (
-        <form onSubmit={onVerify} className="space-y-4">
+        <form key="code" onSubmit={onVerify} aria-busy={busy} className="space-y-4">
           <label className="block space-y-1">
             <span className="text-[15px] text-stone-300">Code reçu par e-mail</span>
             <input
+              ref={field}
               className="input tracking-[0.3em]"
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]*"
               maxLength={10}
               required
+              readOnly={busy}
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
             />
@@ -83,6 +92,7 @@ export function LoginPage() {
           <button
             type="button"
             className="btn-link"
+            disabled={busy}
             onClick={() => {
               setStep('email');
               setCode('');

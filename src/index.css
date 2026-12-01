@@ -28,8 +28,10 @@ h3 {
   @apply font-display tabular-nums tracking-tight text-stone-50;
 }
 
-:focus-visible {
-  @apply outline-none ring-2 ring-galaxy-lavender ring-offset-2 ring-offset-stone-950;
+:focus-visible,
+.peer:focus-visible + .choice {
+  outline: 2px solid theme('colors.galaxy.silver');
+  outline-offset: 2px;
 }
 
 @layer components {
@@ -42,16 +44,16 @@ h3 {
     @apply rounded-[28px] bg-gradient-to-b from-brand-700/35 to-brand-800/10 p-5 ring-1 ring-inset ring-brand-600/40;
   }
   .btn-primary {
-    @apply inline-flex w-full items-center justify-center rounded-full bg-galaxy-lavender px-5 py-3 font-bold text-galaxy-base transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex w-full items-center justify-center rounded-full bg-galaxy-lavender px-5 py-3 text-center font-bold text-galaxy-base transition enabled:hover:bg-galaxy-silver [&:any-link:hover]:bg-galaxy-silver motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex w-full items-center justify-center rounded-full px-5 py-3 font-bold text-stone-100 ring-1 ring-inset ring-stone-700 transition active:scale-[0.98] disabled:opacity-50;
+    @apply inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-center font-bold text-stone-100 ring-1 ring-inset ring-stone-700 transition enabled:hover:bg-stone-900 [&:any-link:hover]:bg-stone-900 motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-link {
     @apply text-[15px] font-bold text-galaxy-lavender underline decoration-galaxy-lavender/40 underline-offset-4;
   }
   .input {
-    @apply w-full rounded-2xl border-0 bg-stone-900 px-4 py-3 text-lg text-stone-50 ring-1 ring-inset ring-stone-800 outline-none placeholder:text-stone-600 focus:ring-2 focus:ring-galaxy-lavender;
+    @apply w-full rounded-2xl border-0 bg-stone-900 px-4 py-3 text-lg text-stone-50 ring-1 ring-inset ring-stone-800 placeholder:text-stone-500 focus:ring-2 focus:ring-galaxy-lavender;
   }
   .choice {
     @apply block w-full rounded-2xl bg-stone-900/70 px-4 py-3 text-left ring-1 ring-inset ring-stone-800 transition;
@@ -69,7 +71,7 @@ h3 {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%232b1e3e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
   .check:focus-visible {
-    @apply outline-none ring-2 ring-galaxy-silver;
+    @apply ring-2 ring-galaxy-silver;
   }
   .row {
     @apply flex items-center justify-between gap-4 border-b border-stone-800 py-3 leading-snug;

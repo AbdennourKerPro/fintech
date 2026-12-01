@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 export function ChoiceList<T extends string>({
   name,
@@ -11,22 +11,26 @@ export function ChoiceList<T extends string>({
   value: T | undefined;
   onChange: (v: T) => void;
 }) {
+  const groupId = useId();
   return (
     <div role="radiogroup" aria-label={name} className="space-y-2">
       {options.map((o) => {
         const selected = o.value === value;
         return (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => onChange(o.value)}
-            className={`choice ${selected ? 'choice-selected' : ''}`}
-          >
-            <span className="font-medium">{o.label}</span>
-            {o.hint && <span className="mt-0.5 block text-sm text-stone-500">{o.hint}</span>}
-          </button>
+          <label key={o.value} className="block cursor-pointer">
+            <input
+              type="radio"
+              name={groupId}
+              value={o.value}
+              checked={selected}
+              onChange={() => onChange(o.value)}
+              className="peer sr-only"
+            />
+            <span className={`choice ${selected ? 'choice-selected' : ''}`}>
+              <span className="font-medium">{o.label}</span>
+              {o.hint && <span className="mt-0.5 block text-sm text-stone-500">{o.hint}</span>}
+            </span>
+          </label>
         );
       })}
     </div>
@@ -108,7 +112,7 @@ export function Notice({ level, children }: { level: 'bloquant' | 'attention' | 
 }
 
 export function Loading() {
-  return <p className="pt-10 text-center text-stone-500">Chargement…</p>;
+  return <p role="status" className="pt-10 text-center text-stone-500">Chargement…</p>;
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {

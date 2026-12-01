@@ -26,10 +26,13 @@ describe('LoginPage', () => {
     expect(sendCode).toHaveBeenCalledWith('moi@exemple.fr');
 
     const codeInput = await screen.findByLabelText('Code reçu par e-mail');
+    expect(codeInput).toHaveFocus();
     await user.type(codeInput, '12a3456');
     expect(codeInput).toHaveValue('123456');
     await user.click(screen.getByRole('button', { name: 'Se connecter' }));
     expect(verifyCode).toHaveBeenCalledWith('moi@exemple.fr', '123456');
+    await user.click(screen.getByRole('button', { name: /Changer d'adresse/ }));
+    expect(screen.getByLabelText('Adresse e-mail')).toHaveFocus();
   });
 
   it("affiche l'erreur en français", async () => {

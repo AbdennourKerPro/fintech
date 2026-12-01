@@ -101,90 +101,90 @@ export function SuiviPage() {
           { value: 'comptes', label: 'Comptes' },
           { value: 'historique', label: 'Historique' },
         ]}
-      />
-
-      {segment === 'chiffres' && (
-        <div className="space-y-3">
-          <TrackingFigures summary={summary} />
-          <div className="border-t border-stone-800">
-            <InfoRow
-              label="Régularité"
-              sub={
-                summary.monthsDone >= summary.monthsDue
-                  ? 'Versements notés chaque mois'
-                  : summary.monthsDone >= summary.monthsDue * 0.8
-                    ? 'La régularité compte plus que le montant'
-                    : 'Un mois oublié se rattrape au point du mois'
-              }
-              value={
-                <span className="figure text-lg">
-                  {summary.monthsDone}/{summary.monthsDue}
-                </span>
-              }
-            />
-            <LinkRow
-              to="/bilan"
-              title={due ? 'C’est l’heure de ton bilan' : 'Prochain bilan'}
-              detail={
-                due
-                  ? '10 minutes pour vérifier que le plan te va'
-                  : `Le ${formatDate(nextReviewOn(start, lastReview))}, ou maintenant si tu veux`
-              }
-              urgent={due}
-            />
-            {nextOut && (
-              <LinkRow
-                to="/retrait"
-                title={isWithdrawalDue(nextOut) ? 'C’est le moment de ton retrait' : 'Prochain retrait'}
-                detail={`Échéance du ${formatDate(nextOut)}`}
-                urgent={isWithdrawalDue(nextOut)}
+      >
+        {segment === 'chiffres' && (
+          <div className="space-y-3">
+            <TrackingFigures summary={summary} />
+            <div className="border-t border-stone-800">
+              <InfoRow
+                label="Régularité"
+                sub={
+                  summary.monthsDone >= summary.monthsDue
+                    ? 'Versements notés chaque mois'
+                    : summary.monthsDone >= summary.monthsDue * 0.8
+                      ? 'La régularité compte plus que le montant'
+                      : 'Un mois oublié se rattrape au point du mois'
+                }
+                value={
+                  <span className="figure text-lg">
+                    {summary.monthsDone}/{summary.monthsDue}
+                  </span>
+                }
               />
-            )}
+              <LinkRow
+                to="/bilan"
+                title={due ? 'C’est l’heure de ton bilan' : 'Prochain bilan'}
+                detail={
+                  due
+                    ? '10 minutes pour vérifier que le plan te va'
+                    : `Le ${formatDate(nextReviewOn(start, lastReview))}, ou maintenant si tu veux`
+                }
+                urgent={due}
+              />
+              {nextOut && (
+                <LinkRow
+                  to="/retrait"
+                  title={isWithdrawalDue(nextOut) ? 'C’est le moment de ton retrait' : 'Prochain retrait'}
+                  detail={`Échéance du ${formatDate(nextOut)}`}
+                  urgent={isWithdrawalDue(nextOut)}
+                />
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {segment === 'comptes' && (
-        <ul className="border-t border-stone-800">
-          {summary.accounts.map((t) => (
-            <AccountRow key={t.platform.id} t={t} />
-          ))}
-        </ul>
-      )}
-
-      {segment === 'historique' && (
-        <div>
-          {reviews.length === 0 && withdrawals.length === 0 && (
-            <p className="text-stone-300">Tes bilans et tes retraits s’afficheront ici.</p>
-          )}
+        {segment === 'comptes' && (
           <ul className="border-t border-stone-800">
-            {[
-              ...reviews.map((r) => ({
-                on: r.doneOn,
-                label: 'Bilan',
-                sub: [r.situationChanged ? 'situation modifiée' : null, r.note ? `« ${r.note} »` : null].filter(Boolean).join(', '),
-                value: formatEuros(r.snapshot.value ?? r.snapshot.deposited),
-              })),
-              ...withdrawals.map((w) => ({
-                on: w.doneOn,
-                label: 'Retrait',
-                sub: `${platformById(w.platformId)?.name ?? ''}`,
-                value: `− ${formatEuros(w.amount)}`,
-              })),
-            ]
-              .sort((a, b) => b.on.localeCompare(a.on))
-              .map((e) => (
-                <li key={e.label + e.on}>
-                  <InfoRow
-                    label={`${e.label} du ${formatDate(e.on)}`}
-                    sub={e.sub || undefined}
-                    value={<span className="figure">{e.value}</span>}
-                  />
-                </li>
-              ))}
+            {summary.accounts.map((t) => (
+              <AccountRow key={t.platform.id} t={t} />
+            ))}
           </ul>
-        </div>
-      )}
+        )}
+
+        {segment === 'historique' && (
+          <div>
+            {reviews.length === 0 && withdrawals.length === 0 && (
+              <p className="text-stone-300">Tes bilans et tes retraits s’afficheront ici.</p>
+            )}
+            <ul className="border-t border-stone-800">
+              {[
+                ...reviews.map((r) => ({
+                  on: r.doneOn,
+                  label: 'Bilan',
+                  sub: [r.situationChanged ? 'situation modifiée' : null, r.note ? `« ${r.note} »` : null].filter(Boolean).join(', '),
+                  value: formatEuros(r.snapshot.value ?? r.snapshot.deposited),
+                })),
+                ...withdrawals.map((w) => ({
+                  on: w.doneOn,
+                  label: 'Retrait',
+                  sub: `${platformById(w.platformId)?.name ?? ''}`,
+                  value: `− ${formatEuros(w.amount)}`,
+                })),
+              ]
+                .sort((a, b) => b.on.localeCompare(a.on))
+                .map((e) => (
+                  <li key={e.label + e.on}>
+                    <InfoRow
+                      label={`${e.label} du ${formatDate(e.on)}`}
+                      sub={e.sub || undefined}
+                      value={<span className="figure">{e.value}</span>}
+                    />
+                  </li>
+                ))}
+            </ul>
+          </div>
+        )}
+      </Segments>
     </div>
   );
 }

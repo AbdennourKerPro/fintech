@@ -13,14 +13,14 @@ export function Chevron() {
 export function LinkRow({ to, title, detail, urgent }: { to: string; title: string; detail?: ReactNode; urgent?: boolean }) {
   return (
     <Link to={to} className="row">
-      <span className="flex items-center gap-3">
+      <span className="flex min-w-0 items-center gap-3 break-words">
         {urgent !== undefined && (
           <span
             className={`h-2.5 w-2.5 shrink-0 rounded-full ${urgent ? 'bg-galaxy-silver' : 'ring-1 ring-inset ring-stone-600'}`}
             aria-hidden
           />
         )}
-        <span>
+        <span className="min-w-0">
           <span className="block font-bold text-stone-50">{title}</span>
           {detail && <span className="block text-[15px] text-stone-400">{detail}</span>}
         </span>
@@ -34,7 +34,7 @@ export function LinkRow({ to, title, detail, urgent }: { to: string; title: stri
 export function InfoRow({ label, value, sub }: { label: ReactNode; value: ReactNode; sub?: ReactNode }) {
   return (
     <div className="row items-start">
-      <span>
+      <span className="min-w-0 break-words">
         <span className="block font-bold text-stone-50">{label}</span>
         {sub && <span className="block text-[15px] text-stone-400">{sub}</span>}
       </span>

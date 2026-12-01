@@ -156,7 +156,7 @@ describe('Ouverture des comptes', () => {
 
     // Le guide s'ouvre sur les documents, puis une étape à la fois.
     await user.click(
-      await screen.findByRole('tab', {
+      await screen.findByRole('button', {
         name: /Créer ton compte Trade Republic/,
       }),
     );
@@ -166,7 +166,7 @@ describe('Ouverture des comptes', () => {
       doneSteps: ['tr-app'],
     });
 
-    await user.click(screen.getByRole('tab', { name: /Où en es-tu/ }));
+    await user.click(screen.getByRole('button', { name: /Où en es-tu/ }));
     await user.click(screen.getByRole('button', { name: "J'ai envoyé mon dossier" }));
     await user.click(await screen.findByRole('button', { name: 'Mon compte est validé' }));
     expect(repo.state.accounts[0].status).toBe('ouvert');
@@ -300,8 +300,15 @@ describe('Suivi et bilan', () => {
     expect(screen.getByText(/Tu fais mieux que le Livret A/)).toBeInTheDocument();
     expect(screen.getByText('C’est l’heure de ton bilan')).toBeInTheDocument();
     expect(screen.getByText('2/6')).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole('tab', { name: 'Comptes' }));
-    expect(screen.getByText('4 mai 2031')).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.tab();
+    expect(screen.getByRole('tab', { name: 'Chiffres' })).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Comptes', selected: true })).toHaveFocus();
+    const panel = screen.getByRole('tabpanel', { name: 'Comptes' });
+    expect(panel).toHaveTextContent('4 mai 2031');
+    await user.tab();
+    expect(panel).toHaveFocus();
   });
 
   it('enregistre le bilan et renvoie vers le profil si la situation a changé', async () => {
@@ -316,7 +323,7 @@ describe('Suivi et bilan', () => {
       </MemoryRouter>,
     );
     expect(await screen.findByRole('heading', { name: 'Ton bilan' })).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: '4. Et toi' }));
+    await user.click(screen.getByRole('button', { name: '4. Et toi' }));
     await user.click(screen.getByRole('button', { name: 'Terminer mon bilan' }));
     expect(screen.getByText('Dis-moi si ta situation a changé.')).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: /Quelque chose a changé/ }));

@@ -107,63 +107,63 @@ export function ProfilePage() {
           { value: 'rappel', label: 'Rappel' },
           { value: 'compte', label: 'Historique' },
         ]}
-      />
-
-      {segment === 'reponses' &&
-        (!profile ? (
-          <div className="space-y-4">
-            <p className="text-stone-300">Une dizaine de questions, environ 10 minutes.</p>
-            <Link to="/profil/questionnaire" className="btn-primary">
-              Commencer mon profil
-            </Link>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {profile.status !== 'validated' && (
-              <Notice level="attention">
-                Ton profil a été modifié et n’est pas encore validé : ta recommandation attend ta validation.
-              </Notice>
-            )}
-            {profile.status === 'validated' ? (
-              <Link to="/profil/ajuster" className="btn-primary">
-                Ajuster mon montant ou mes retraits
-              </Link>
-            ) : (
+      >
+        {segment === 'reponses' &&
+          (!profile ? (
+            <div className="space-y-4">
+              <p className="text-stone-300">Une dizaine de questions, environ 10 minutes.</p>
               <Link to="/profil/questionnaire" className="btn-primary">
-                Reprendre et valider
+                Commencer mon profil
               </Link>
-            )}
-            <ProfileSummary answers={profile.answers} />
-            {profile.validatedAt && <p className="text-[15px] text-stone-400">Fiche validée le {formatDate(profile.validatedAt)}.</p>}
-          </div>
-        ))}
-
-      {segment === 'rappel' && <ReminderSettings initial={settings} />}
-
-      {segment === 'compte' && (
-        <div className="space-y-6">
-          {plans.length === 0 ? (
-            <p className="text-stone-300">Ton premier plan validé s’affichera ici.</p>
+            </div>
           ) : (
-            <ul className="border-t border-stone-800">
-              {plans.map((p) => (
-                <li key={p.id}>
-                  <InfoRow
-                    label={`Plan du ${formatDate(p.createdAt)}`}
-                    sub={p.allocation.pockets.map((k) => `${ENVELOPE_LABELS[k.envelope]} ${k.pct} %`).join(', ')}
-                    value={<span className="figure">{formatEuros(p.allocation.monthly)}</span>}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-          <SignOutButton />
-          <p className="text-xs leading-snug text-stone-500">
-            Aide personnelle à la décision, pas un conseil en investissement réglementé. Investir en bourse comporte un risque de perte en
-            capital.
-          </p>
-        </div>
-      )}
+            <div className="space-y-4">
+              {profile.status !== 'validated' && (
+                <Notice level="attention">
+                  Ton profil a été modifié et n’est pas encore validé : ta recommandation attend ta validation.
+                </Notice>
+              )}
+              {profile.status === 'validated' ? (
+                <Link to="/profil/ajuster" className="btn-primary">
+                  Ajuster mon montant ou mes retraits
+                </Link>
+              ) : (
+                <Link to="/profil/questionnaire" className="btn-primary">
+                  Reprendre et valider
+                </Link>
+              )}
+              <ProfileSummary answers={profile.answers} />
+              {profile.validatedAt && <p className="text-[15px] text-stone-400">Fiche validée le {formatDate(profile.validatedAt)}.</p>}
+            </div>
+          ))}
+
+        {segment === 'rappel' && <ReminderSettings initial={settings} />}
+
+        {segment === 'compte' && (
+          <div className="space-y-6">
+            {plans.length === 0 ? (
+              <p className="text-stone-300">Ton premier plan validé s’affichera ici.</p>
+            ) : (
+              <ul className="border-t border-stone-800">
+                {plans.map((p) => (
+                  <li key={p.id}>
+                    <InfoRow
+                      label={`Plan du ${formatDate(p.createdAt)}`}
+                      sub={p.allocation.pockets.map((k) => `${ENVELOPE_LABELS[k.envelope]} ${k.pct} %`).join(', ')}
+                      value={<span className="figure">{formatEuros(p.allocation.monthly)}</span>}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <SignOutButton />
+            <p className="text-xs leading-snug text-stone-500">
+              Aide personnelle à la décision, pas un conseil en investissement réglementé. Investir en bourse comporte un risque de perte en
+              capital.
+            </p>
+          </div>
+        )}
+      </Segments>
     </div>
   );
 }

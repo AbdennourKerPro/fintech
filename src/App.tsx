@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { Loading } from './components/ui';
 import { useAuth } from './lib/auth';
 import { AccountsPage } from './pages/AccountsPage';
 import { AjusterPage } from './pages/AjusterPage';
@@ -25,7 +26,7 @@ export function App({ configured, repo }: { configured: boolean; repo?: Repo }) 
   if (!configured) {
     content = <MissingConfigPage />;
   } else if (session === undefined) {
-    content = <p className="pt-10 text-center text-stone-500">Chargement…</p>;
+    content = <Loading />;
   } else if (session === null) {
     content = <LoginPage />;
   } else {

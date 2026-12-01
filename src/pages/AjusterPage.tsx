@@ -122,53 +122,53 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
       <div>
         <BackLink to="/profil" label="Plan" />
         <h1>Ajuster mon profil</h1>
-        <p className="mb-4 text-stone-400">Tu vois l’effet sur ton plan avant de valider. Rien n’est vendu.</p>
-        <Segments
-          label="Ce que tu ajustes"
-          value={part}
-          onChange={setPart}
-          options={[
-            { value: 'montant', label: 'Montant' },
-            { value: 'retraits', label: 'Retraits' },
-          ]}
-        />
+        <p className="text-stone-400">Tu vois l’effet sur ton plan avant de valider. Rien n’est vendu.</p>
       </div>
+      <Segments
+        label="Ce que tu ajustes"
+        value={part}
+        onChange={setPart}
+        options={[
+          { value: 'montant', label: 'Montant' },
+          { value: 'retraits', label: 'Retraits' },
+        ]}
+      >
+        {part === 'montant' && <EuroInput label="Montant mensuel" value={draft.monthly} onChange={(monthly) => update({ monthly })} />}
 
-      {part === 'montant' && <EuroInput label="Montant mensuel" value={draft.monthly} onChange={(monthly) => update({ monthly })} />}
-
-      {part === 'retraits' && (
-        <section className="space-y-3">
-          <p className="font-bold text-stone-50">À quel rythme ?</p>
-          <ChoiceList name="Rythme de retrait" options={RHYTHM_OPTIONS} value={draft.rhythm} onChange={(rhythm) => update({ rhythm })} />
-          {draft.rhythm === 'date' && (
-            <label className="block space-y-1">
-              <span className="text-sm font-medium">Date de retrait</span>
-              <input
-                className="input"
-                type="date"
-                value={draft.withdrawalDate ?? ''}
-                onChange={(e) => update({ withdrawalDate: e.target.value || undefined })}
-              />
-            </label>
-          )}
-          <p className="pt-2 font-bold text-stone-50">Que retires-tu à chaque fois ?</p>
-          <ChoiceList name="Ce que tu retires" options={RULE_OPTIONS} value={draft.rule} onChange={(rule) => update({ rule })} />
-          {draft.rule === 'part_gains' && (
-            <label className="block space-y-1">
-              <span className="text-sm font-medium">Part des gains à retirer (%)</span>
-              <input
-                className="input"
-                inputMode="numeric"
-                value={draft.gainsShare ?? ''}
-                onChange={(e) => {
-                  const d = e.target.value.replace(/\D/g, '');
-                  update({ gainsShare: d === '' ? undefined : Number(d) });
-                }}
-              />
-            </label>
-          )}
-        </section>
-      )}
+        {part === 'retraits' && (
+          <section className="space-y-3">
+            <p className="font-bold text-stone-50">À quel rythme ?</p>
+            <ChoiceList name="Rythme de retrait" options={RHYTHM_OPTIONS} value={draft.rhythm} onChange={(rhythm) => update({ rhythm })} />
+            {draft.rhythm === 'date' && (
+              <label className="block space-y-1">
+                <span className="text-sm font-medium">Date de retrait</span>
+                <input
+                  className="input"
+                  type="date"
+                  value={draft.withdrawalDate ?? ''}
+                  onChange={(e) => update({ withdrawalDate: e.target.value || undefined })}
+                />
+              </label>
+            )}
+            <p className="pt-2 font-bold text-stone-50">Que retires-tu à chaque fois ?</p>
+            <ChoiceList name="Ce que tu retires" options={RULE_OPTIONS} value={draft.rule} onChange={(rule) => update({ rule })} />
+            {draft.rule === 'part_gains' && (
+              <label className="block space-y-1">
+                <span className="text-sm font-medium">Part des gains à retirer (%)</span>
+                <input
+                  className="input"
+                  inputMode="numeric"
+                  value={draft.gainsShare ?? ''}
+                  onChange={(e) => {
+                    const d = e.target.value.replace(/\D/g, '');
+                    update({ gainsShare: d === '' ? undefined : Number(d) });
+                  }}
+                />
+              </label>
+            )}
+          </section>
+        )}
+      </Segments>
 
       {changed && !fieldError && plan && (
         <section className="space-y-3">

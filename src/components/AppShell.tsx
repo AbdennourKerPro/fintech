@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { useId, type KeyboardEvent, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 
 type Tab = { to: string; label: string; match: string[]; icon: ReactNode };
 
@@ -77,17 +77,17 @@ export function TabBar() {
           const active = isActive(tab, pathname);
           return (
             <li key={tab.to} className="flex-1">
-              <NavLink
+              <Link
                 to={tab.to}
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex flex-col items-center gap-0.5 pb-1.5 pt-2.5 text-[11px] font-bold transition-colors ${
-                  active ? 'text-stone-50' : 'text-stone-500'
+                  active ? 'text-stone-50' : 'text-stone-500 hover:text-stone-200'
                 }`}
               >
                 {active && <span className="absolute top-0 h-[3px] w-8 rounded-b-full bg-galaxy-lavender" aria-hidden />}
                 {tab.icon}
                 {tab.label}
-              </NavLink>
+              </Link>
             </li>
           );
         })}
@@ -100,20 +100,20 @@ export function TabBar() {
 export function SectionTabs({ items }: { items: { to: string; label: string; match?: string[] }[] }) {
   const { pathname } = useLocation();
   return (
-    <nav aria-label="Sous-sections" className="mb-4 flex gap-6 overflow-x-auto border-b border-stone-800">
+    <nav aria-label="Sous-sections" className="mb-4 flex flex-wrap gap-x-4 border-b border-stone-800 sm:gap-x-6">
       {items.map((it) => {
         const active = (it.match ?? [it.to]).some((m) => pathname === m || pathname.startsWith(`${m}/`));
         return (
-          <NavLink
+          <Link
             key={it.to}
             to={it.to}
             aria-current={active ? 'page' : undefined}
-            className={`-mb-px shrink-0 border-b-2 pb-2.5 font-display text-[15px] transition-colors ${
-              active ? 'border-galaxy-lavender text-stone-50' : 'border-transparent text-stone-500'
+            className={`-mb-px inline-flex min-h-11 items-center border-b-2 font-display text-[15px] transition-colors ${
+              active ? 'border-galaxy-lavender text-stone-50' : 'border-transparent text-stone-500 hover:text-stone-200'
             }`}
           >
             {it.label}
-          </NavLink>
+          </Link>
         );
       })}
     </nav>
@@ -126,39 +126,77 @@ export const PLAN_TABS = [
   { to: '/profil', label: 'Profil' },
 ];
 
-/** Segments internes à une page (Suivi : chiffres, comptes, historique). */
+/** Segments internes à une page. */
 export function Segments<T extends string>({
   value,
   onChange,
   options,
   label,
+  children,
 }: {
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: string }[];
   label: string;
+  children: ReactNode;
 }) {
+  const id = useId();
+  const panelId = `${id}-panel`;
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = (index + 1) % options.length;
+        break;
+      case 'ArrowLeft':
+        next = (index - 1 + options.length) % options.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = options.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    const option = options[next];
+    document.getElementById(`${id}-${option.value}`)?.focus();
+    onChange(option.value);
+  }
+
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      className="mb-5 grid grid-flow-col gap-1 rounded-full bg-stone-900 p-1 ring-1 ring-inset ring-stone-800"
-    >
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="tab"
-          aria-selected={o.value === value}
-          onClick={() => onChange(o.value)}
-          className={`rounded-full px-3 py-1.5 text-[15px] font-bold transition-colors ${
-            o.value === value ? 'bg-stone-100 text-galaxy-base' : 'text-stone-400'
-          }`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div
+        role="tablist"
+        aria-label={label}
+        className="mb-5 grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-stone-900 p-1 ring-1 ring-inset ring-stone-800"
+      >
+        {options.map((o, index) => (
+          <button
+            key={o.value}
+            id={`${id}-${o.value}`}
+            type="button"
+            role="tab"
+            aria-selected={o.value === value}
+            aria-controls={panelId}
+            tabIndex={o.value === value ? 0 : -1}
+            onClick={() => onChange(o.value)}
+            onKeyDown={(event) => moveFocus(event, index)}
+            className={`min-h-11 rounded-full px-1 py-1.5 text-[15px] font-bold transition-colors ${
+              o.value === value ? 'bg-stone-100 text-galaxy-base' : 'text-stone-400 hover:text-stone-100'
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <div id={panelId} role="tabpanel" aria-labelledby={`${id}-${value}`} tabIndex={0}>
+        {children}
+      </div>
+    </>
   );
 }
 
@@ -181,7 +219,7 @@ export function StepNav({
 }) {
   return (
     <div className="mb-5">
-      <div role="tablist" aria-label={label} className="relative flex items-center justify-between">
+      <div role="group" aria-label={label} className="relative flex items-center justify-between">
         <span className="absolute inset-x-3 top-1/2 h-px -translate-y-1/2 bg-stone-700" aria-hidden />
         {steps.map((s, i) => {
           const active = i === current;
@@ -190,20 +228,21 @@ export function StepNav({
             <button
               key={s}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-current={active ? 'step' : undefined}
               aria-label={`${i + 1}. ${s}`}
               disabled={i >= reachable}
               onClick={() => onChange(i)}
-              className={`relative grid h-8 w-8 place-items-center rounded-full font-display text-[13px] font-bold transition-colors disabled:opacity-40 ${
+              className="group relative grid min-h-11 min-w-11 place-items-center rounded-full disabled:opacity-40"
+            >
+              <span className={`grid h-8 w-8 place-items-center rounded-full font-display text-[13px] font-bold transition-colors ${
                 active
                   ? 'bg-galaxy-silver text-galaxy-base'
                   : done
                     ? 'bg-galaxy-lavender text-galaxy-base'
-                    : 'bg-stone-950 text-stone-400 ring-1 ring-inset ring-stone-600'
-              }`}
-            >
-              {i + 1}
+                    : 'bg-stone-950 text-stone-400 ring-1 ring-inset ring-stone-600 group-hover:text-stone-100'
+              }`}>
+                {i + 1}
+              </span>
             </button>
           );
         })}

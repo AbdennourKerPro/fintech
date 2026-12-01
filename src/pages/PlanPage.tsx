@@ -137,90 +137,90 @@ export function PlanPage() {
           { value: 'pourquoi', label: 'Pourquoi' },
           { value: 'plateformes', label: 'Plateformes' },
         ]}
-      />
-
-      {segment === 'repartition' && (
-        <div className="space-y-4">
-          <p className="text-stone-300">
-            Tes <span className="figure">{formatEuros(allocation.monthly)}</span> par mois, répartis en deux enveloppes.
-          </p>
-          {allocation.alerts.map((a) => (
-            <Notice key={a.text} level={a.level}>
-              {a.text}
-            </Notice>
-          ))}
-          <ul className="border-t border-stone-800">
-            {allocation.pockets.map((p) => (
-              <PocketRow key={p.id} pocket={p} />
-            ))}
-          </ul>
-          <label className="block space-y-3">
-            <span className="flex justify-between text-[15px]">
-              <span>
-                PEA <strong>{100 - retraitsPct} %</strong>
-              </span>
-              <span>
-                Assurance-vie <strong>{retraitsPct} %</strong>
-              </span>
-            </span>
-            <SplitBar retraitsPct={retraitsPct} />
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={5}
-              value={retraitsPct}
-              onChange={(e) => setOverride(Number(e.target.value))}
-              className="w-full accent-galaxy-lavender"
-              aria-label="Part de la poche retraits"
-            />
-          </label>
-          {retraitsPct !== allocation.suggestedRetraitsPct && (
-            <button type="button" className="btn-link" onClick={() => setOverride(allocation.suggestedRetraitsPct)}>
-              Revenir à la proposition ({allocation.suggestedRetraitsPct} %)
-            </button>
-          )}
-          {saveError && <Notice level="bloquant">{saveError}</Notice>}
-          {validatedOn ? (
-            <p className="text-[15px] text-stone-400">
-              Répartition validée le {formatDate(validatedOn)}.{' '}
-              <Link to="/comptes" className="btn-link">
-                Ouvrir mes comptes
-              </Link>
+      >
+        {segment === 'repartition' && (
+          <div className="space-y-4">
+            <p className="text-stone-300">
+              Tes <span className="figure">{formatEuros(allocation.monthly)}</span> par mois, répartis en deux enveloppes.
             </p>
-          ) : (
-            <button type="button" className="btn-primary" disabled={saving || blocking} onClick={() => void save()}>
-              {saving ? 'Enregistrement…' : 'Valider cette répartition'}
-            </button>
-          )}
-        </div>
-      )}
-
-      {segment === 'pourquoi' && (
-        <div className="space-y-5">
-          <ul className="space-y-3 border-t border-stone-800 pt-4">
-            {allocation.reasons.map((r) => (
-              <li key={r} className="flex gap-3">
-                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-galaxy-lavender" aria-hidden />
-                <span>{r}</span>
-              </li>
+            {allocation.alerts.map((a) => (
+              <Notice key={a.text} level={a.level}>
+                {a.text}
+              </Notice>
             ))}
-          </ul>
-          <div className="space-y-3 border-t border-stone-800 pt-4 text-[15px]">
-            <h2>Pourquoi ton rythme de retrait change tout</h2>
-            {ENVELOPE_RULES.map((r) => (
-              <p key={r.envelope}>
-                <strong>{r.envelope}</strong>{' '}
-                <span className="text-stone-300">
-                  avant 5 ans : {r.before5}. Après : {r.after5}.
+            <ul className="border-t border-stone-800">
+              {allocation.pockets.map((p) => (
+                <PocketRow key={p.id} pocket={p} />
+              ))}
+            </ul>
+            <label className="block space-y-3">
+              <span className="flex justify-between text-[15px]">
+                <span>
+                  PEA <strong>{100 - retraitsPct} %</strong>
                 </span>
+                <span>
+                  Assurance-vie <strong>{retraitsPct} %</strong>
+                </span>
+              </span>
+              <SplitBar retraitsPct={retraitsPct} />
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={retraitsPct}
+                onChange={(e) => setOverride(Number(e.target.value))}
+                className="w-full accent-galaxy-lavender"
+                aria-label="Part de la poche retraits"
+              />
+            </label>
+            {retraitsPct !== allocation.suggestedRetraitsPct && (
+              <button type="button" className="btn-link" onClick={() => setOverride(allocation.suggestedRetraitsPct)}>
+                Revenir à la proposition ({allocation.suggestedRetraitsPct} %)
+              </button>
+            )}
+            {saveError && <Notice level="bloquant">{saveError}</Notice>}
+            {validatedOn ? (
+              <p className="text-[15px] text-stone-400">
+                Répartition validée le {formatDate(validatedOn)}.{' '}
+                <Link to="/comptes" className="btn-link">
+                  Ouvrir mes comptes
+                </Link>
               </p>
-            ))}
+            ) : (
+              <button type="button" className="btn-primary" disabled={saving || blocking} onClick={() => void save()}>
+                {saving ? 'Enregistrement…' : 'Valider cette répartition'}
+              </button>
+            )}
           </div>
-        </div>
-      )}
+        )}
 
-      {segment === 'plateformes' && <PlatformSection pockets={allocation.pockets} />}
+        {segment === 'pourquoi' && (
+          <div className="space-y-5">
+            <ul className="space-y-3 border-t border-stone-800 pt-4">
+              {allocation.reasons.map((r) => (
+                <li key={r} className="flex gap-3">
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-galaxy-lavender" aria-hidden />
+                  <span>{r}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="space-y-3 border-t border-stone-800 pt-4 text-[15px]">
+              <h2>Pourquoi ton rythme de retrait change tout</h2>
+              {ENVELOPE_RULES.map((r) => (
+                <p key={r.envelope}>
+                  <strong>{r.envelope}</strong>{' '}
+                  <span className="text-stone-300">
+                    avant 5 ans : {r.before5}. Après : {r.after5}.
+                  </span>
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {segment === 'plateformes' && <PlatformSection pockets={allocation.pockets} />}
+      </Segments>
     </div>
   );
 }

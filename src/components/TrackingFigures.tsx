@@ -18,17 +18,13 @@ export function formatGain(n: number): string {
 /** Deux barres côte à côte : ton gain et celui du Livret A, à la même échelle. */
 function Duel({ mine, livret }: { mine: number; livret: number }) {
   const max = Math.max(Math.abs(mine), Math.abs(livret), 1);
-  const bar = (n: number) => `${Math.max(2, (Math.abs(n) / max) * 100)}%`;
+  const bar = (n: number) => `${(Math.abs(n) / max) * 100}%`;
   return (
-    <div className="space-y-1.5" aria-hidden>
-      <div className="flex items-center gap-3">
-        <span className="w-20 shrink-0 text-[15px] text-stone-300">Toi</span>
-        <span className="h-2.5 rounded-full bg-galaxy-lavender" style={{ width: bar(mine) }} />
-      </div>
-      <div className="flex items-center gap-3">
-        <span className="w-20 shrink-0 text-[15px] text-stone-300">Livret A</span>
-        <span className="h-2.5 rounded-full bg-stone-500" style={{ width: bar(livret) }} />
-      </div>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 text-[15px] text-stone-300" aria-hidden>
+      <span>Toi</span>
+      <span className="h-2.5 rounded-full bg-galaxy-lavender" style={{ width: bar(mine) }} />
+      <span>Livret A</span>
+      <span className="h-2.5 rounded-full bg-stone-500" style={{ width: bar(livret) }} />
     </div>
   );
 }
@@ -42,12 +38,12 @@ export function TrackingFigures({ summary, today = new Date() }: { summary: Trac
   const text = verdictText(summary, today);
   return (
     <section className="surface space-y-3">
-      <div className="flex items-end justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0">
           <p className="text-[15px] text-stone-300">
             {summary.value === null ? 'Total versé' : partial ? 'Comptes renseignés' : 'Valeur aujourd’hui'}
           </p>
-          <p className="figure text-[2.1rem] font-semibold leading-tight">{formatEuros(summary.value ?? summary.deposited)}</p>
+          <p className="figure break-words text-[clamp(1.6rem,7vw,2.1rem)] font-semibold leading-tight">{formatEuros(summary.value ?? summary.deposited)}</p>
         </div>
         {gain !== null && <p className="figure pb-1 text-lg">{formatGain(gain)}</p>}
       </div>
