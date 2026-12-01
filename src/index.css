@@ -7,45 +7,83 @@
 }
 
 body {
-  @apply bg-stone-950 font-sans text-stone-100 antialiased;
-  /* Un léger halo bleu cosmique en haut de l'écran, sur le violet profond. */
-  background-image:
-    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(74, 78, 143, 0.45), transparent 70%),
-    radial-gradient(ellipse 80% 50% at 100% 100%, rgba(164, 144, 194, 0.08), transparent 70%);
-  background-attachment: fixed;
+  @apply bg-stone-950 font-sans text-[17px] leading-[1.45] text-stone-100 antialiased;
+  background-image: radial-gradient(ellipse 130% 55% at 50% -12%, rgba(74, 78, 143, 0.5), transparent 70%);
+  background-repeat: no-repeat;
   min-height: 100vh;
-  padding-bottom: env(safe-area-inset-bottom);
 }
 
-h1,
+h1 {
+  @apply font-display text-[1.75rem] font-semibold leading-tight tracking-tight text-stone-50;
+  font-variation-settings: 'wght' 560;
+}
+
 h2,
 h3 {
-  letter-spacing: -0.01em;
+  @apply font-semibold text-stone-50;
+}
+
+/* Les montants : chiffres alignés, dans la police d'affichage. */
+.figure {
+  @apply font-display tabular-nums tracking-tight text-stone-50;
+}
+
+:focus-visible {
+  @apply outline-none ring-2 ring-galaxy-lavender ring-offset-2 ring-offset-stone-950;
 }
 
 @layer components {
+  /* Une section : posée sur le fond, séparée par un trait fin. Pas de boîte. */
   .card {
-    @apply rounded-2xl border border-stone-800 bg-stone-900/80 p-5 shadow-lg shadow-black/20 backdrop-blur;
+    @apply border-t border-stone-800 pt-5;
+  }
+  /* La seule surface de l'écran : l'action ou le chiffre principal. */
+  .surface {
+    @apply rounded-[28px] bg-gradient-to-b from-brand-700/35 to-brand-800/10 p-5 ring-1 ring-inset ring-brand-600/40;
   }
   .btn-primary {
-    @apply inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-brand-700 to-brand-600 px-4 py-3 font-semibold text-white shadow-md shadow-brand-800/40 transition hover:from-brand-600 hover:to-brand-600 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex w-full items-center justify-center rounded-full bg-galaxy-lavender px-5 py-3 font-bold text-galaxy-base transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex w-full items-center justify-center rounded-full px-5 py-3 font-bold text-stone-100 ring-1 ring-inset ring-stone-700 transition active:scale-[0.98] disabled:opacity-50;
   }
   .btn-link {
-    @apply text-sm font-medium text-galaxy-lavender underline-offset-4 hover:text-stone-100 hover:underline;
+    @apply text-[15px] font-bold text-galaxy-lavender underline decoration-galaxy-lavender/40 underline-offset-4;
   }
   .input {
-    @apply w-full rounded-xl border border-stone-700 bg-stone-950/60 px-4 py-3 text-base text-stone-100 outline-none placeholder:text-stone-600 focus:border-galaxy-lavender focus:ring-2 focus:ring-brand-700/60;
+    @apply w-full rounded-2xl border-0 bg-stone-900 px-4 py-3 text-lg text-stone-50 ring-1 ring-inset ring-stone-800 outline-none placeholder:text-stone-600 focus:ring-2 focus:ring-galaxy-lavender;
+  }
+  .choice {
+    @apply block w-full rounded-2xl bg-stone-900/70 px-4 py-3 text-left ring-1 ring-inset ring-stone-800 transition;
+  }
+  .choice-selected {
+    @apply bg-brand-700/40 ring-2 ring-galaxy-lavender;
+  }
+  /* Ligne de liste : séparée par un trait, flèche discrète à droite. */
+  .check {
+    @apply h-6 w-6 shrink-0 cursor-pointer appearance-none rounded-full bg-stone-950 ring-1 ring-inset ring-stone-600 transition-colors checked:bg-galaxy-lavender checked:ring-galaxy-lavender disabled:opacity-60;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  .check:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%232b1e3e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .check:focus-visible {
+    @apply outline-none ring-2 ring-galaxy-silver;
+  }
+  .row {
+    @apply flex items-center justify-between gap-4 border-b border-stone-800 py-3 leading-snug;
+  }
+  .muted {
+    @apply text-stone-400;
   }
 }
 
-@layer components {
-  .choice {
-    @apply block w-full rounded-xl border border-stone-700 bg-stone-950/40 px-4 py-3 text-left transition hover:border-galaxy-lavender;
-  }
-  .choice-selected {
-    @apply border-galaxy-lavender bg-brand-700/30 ring-2 ring-brand-700/60;
-  }
-  .btn-secondary {
-    @apply inline-flex w-full items-center justify-center rounded-xl border border-stone-700 px-4 py-3 font-semibold text-stone-100 transition hover:border-galaxy-lavender hover:bg-stone-800 disabled:opacity-60;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

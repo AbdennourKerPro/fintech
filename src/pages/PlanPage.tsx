@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ENVELOPE_LABELS, POCKET_LABELS, computeAllocation, type Pocket } from '../domain/allocation';
+import { ENVELOPE_LABELS, computeAllocation, type Pocket } from '../domain/allocation';
 import { formatDate, formatEuros } from '../domain/profile';
 import { PlatformSection } from '../components/PlatformSection';
 import { ErrorBox, Loading, Notice } from '../components/ui';
+import { PLAN_TABS, Segments, SectionTabs } from '../components/AppShell';
 import { useRepo } from '../lib/repoContext';
 import { useAsync } from '../lib/useAsync';
 
@@ -20,31 +21,38 @@ const ENVELOPE_RULES = [
   },
 ];
 
-function PocketCard({ pocket }: { pocket: Pocket }) {
+function PocketRow({ pocket }: { pocket: Pocket }) {
   const isRetraits = pocket.id === 'retraits';
   return (
-    <div className="card space-y-2">
+    <li className="border-b border-stone-800 py-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-semibold">
-          {ENVELOPE_LABELS[pocket.envelope]}
-          <span className="ml-2 text-sm font-normal text-stone-500">{POCKET_LABELS[pocket.id]}</span>
-        </h3>
-        <span className="shrink-0 text-sm text-stone-500">{pocket.pct} %</span>
+        <h2 className="font-bold">
+          {ENVELOPE_LABELS[pocket.envelope]}{' '}
+          <span className="font-normal text-stone-400">{isRetraits ? 'pour tes retraits' : 'pour le long terme'}</span>
+        </h2>
+        <span className="figure shrink-0 text-xl">
+          {formatEuros(pocket.monthly)}
+          <span className="font-sans text-[15px] font-normal text-stone-400"> / mois</span>
+        </span>
       </div>
-      <p className="text-2xl font-semibold">
-        {formatEuros(pocket.monthly)}
-        <span className="text-base font-normal text-stone-500"> / mois</span>
-      </p>
-      {pocket.initial > 0 && <p className="text-sm">+ {formatEuros(pocket.initial)} au départ</p>}
-      <p className="text-sm text-stone-600 dark:text-stone-400">
+      <p className="mt-1 text-[15px] text-stone-400">
+        {pocket.initial > 0 && `${formatEuros(pocket.initial)} au départ. `}
         {isRetraits
-          ? `Tu y puiseras à chaque échéance. ${
-              pocket.securedPct > 0
-                ? `${pocket.securedPct} % sur le fonds en euros (sans risque de baisse), le reste sur des ETF.`
-                : 'Investie en ETF.'
-            }`
-          : 'À ne pas toucher avant ses 5 ans. Investi en ETF diversifiés, les moins chers éligibles.'}
+          ? pocket.securedPct > 0
+            ? `${pocket.securedPct} % sur le fonds en euros, sans risque de baisse, le reste en ETF.`
+            : 'Investie en ETF.'
+          : 'À ne pas toucher avant ses 5 ans. ETF diversifiés, les moins chers éligibles.'}
       </p>
+    </li>
+  );
+}
+
+/** La répartition en une barre : lavande pour le PEA, bleu cosmique pour l'assurance-vie. */
+function SplitBar({ retraitsPct }: { retraitsPct: number }) {
+  return (
+    <div className="flex h-4 overflow-hidden rounded-full" aria-hidden>
+      <span className="bg-galaxy-lavender" style={{ width: `${100 - retraitsPct}%` }} />
+      <span className="bg-brand-600" style={{ width: `${retraitsPct}%` }} />
     </div>
   );
 }
@@ -52,10 +60,14 @@ function PocketCard({ pocket }: { pocket: Pocket }) {
 export function PlanPage() {
   const repo = useRepo();
   const state = useAsync(
-    async () => ({ profile: await repo.getProfile(), plan: await repo.getLatestPlan() }),
+    async () => ({
+      profile: await repo.getProfile(),
+      plan: await repo.getLatestPlan(),
+    }),
     [repo],
   );
   const [override, setOverride] = useState<number | undefined>(undefined);
+  const [segment, setSegment] = useState<'repartition' | 'pourquoi' | 'plateformes'>('repartition');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
@@ -66,7 +78,12 @@ export function PlanPage() {
   const effectiveOverride = override ?? (plan ? savedPct : undefined);
 
   const allocation = useMemo(
-    () => (profile ? computeAllocation(profile.answers, { retraitsPctOverride: effectiveOverride }) : null),
+    () =>
+      profile
+        ? computeAllocation(profile.answers, {
+            retraitsPctOverride: effectiveOverride,
+          })
+        : null,
     [profile, effectiveOverride],
   );
 
@@ -75,9 +92,10 @@ export function PlanPage() {
 
   if (!profile || profile.status !== 'validated' || !allocation) {
     return (
-      <div className="card mt-4 space-y-3">
-        <h1 className="text-xl font-semibold">Ton plan</h1>
-        <p>Ta recommandation se construit à partir de ton profil. Termine-le et valide ta fiche pour la voir.</p>
+      <div className="space-y-4">
+        <h1>Plan</h1>
+        <SectionTabs items={PLAN_TABS} />
+        <p className="text-stone-300">Ta recommandation se construit à partir de ton profil. Termine-le et valide ta fiche pour la voir.</p>
         <Link to="/profil/questionnaire" className="btn-primary">
           {profile ? 'Reprendre mon profil' : 'Commencer mon profil'}
         </Link>
@@ -88,7 +106,7 @@ export function PlanPage() {
   const blocking = allocation.alerts.some((a) => a.level === 'bloquant');
   const retraitsPct = allocation.pockets.find((p) => p.id === 'retraits')?.pct ?? 0;
   const changedSinceSave = !plan || retraitsPct !== savedPct || plan.allocation.monthly !== allocation.monthly;
-  const validatedOn = savedAt ?? (changedSinceSave ? null : plan?.createdAt ?? null);
+  const validatedOn = savedAt ?? (changedSinceSave ? null : (plan?.createdAt ?? null));
 
   async function save() {
     setSaving(true);
@@ -107,103 +125,102 @@ export function PlanPage() {
   }
 
   return (
-    <div className="space-y-6 pt-2">
-      <section className="space-y-1">
-        <h1 className="text-2xl font-semibold">Ton plan</h1>
-        <p className="text-stone-600 dark:text-stone-400">
-          Étape 1 sur 3 : dans quelles enveloppes placer tes {formatEuros(allocation.monthly)} par mois.
-        </p>
-      </section>
+    <div>
+      <h1 className="mb-3">Plan</h1>
+      <SectionTabs items={PLAN_TABS} />
+      <Segments
+        label="Sections du plan"
+        value={segment}
+        onChange={setSegment}
+        options={[
+          { value: 'repartition', label: 'Montants' },
+          { value: 'pourquoi', label: 'Pourquoi' },
+          { value: 'plateformes', label: 'Plateformes' },
+        ]}
+      />
 
-      {allocation.alerts.map((a) => (
-        <Notice key={a.text} level={a.level}>
-          {a.text}
-        </Notice>
-      ))}
-
-      <section className="space-y-3">
-        {allocation.pockets.map((p) => (
-          <PocketCard key={p.id} pocket={p} />
-        ))}
-      </section>
-
-      <section className="card space-y-3">
-        <h2 className="font-semibold">Pourquoi pour toi</h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm">
-          {allocation.reasons.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="card space-y-3">
-        <h2 className="font-semibold">Ajuster la répartition</h2>
-        <label className="block space-y-2">
-          <span className="text-sm">
-            Poche « retraits » : <strong>{retraitsPct} %</strong> · Poche « long terme » :{' '}
-            <strong>{100 - retraitsPct} %</strong>
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            value={retraitsPct}
-            onChange={(e) => setOverride(Number(e.target.value))}
-            className="w-full accent-brand-700"
-            aria-label="Part de la poche retraits"
-          />
-        </label>
-        <p className="text-sm text-stone-600 dark:text-stone-400">
-          Plus de « retraits » = plus de souplesse pour tes échéances, mais une fiscalité moins douce que le PEA à long
-          terme.
-        </p>
-        {retraitsPct !== allocation.suggestedRetraitsPct && (
-          <button type="button" className="btn-link" onClick={() => setOverride(allocation.suggestedRetraitsPct)}>
-            Revenir à la proposition ({allocation.suggestedRetraitsPct} %)
-          </button>
-        )}
-      </section>
-
-      <details className="card">
-        <summary className="cursor-pointer font-semibold">Pourquoi ton rythme de retrait change tout</summary>
-        <div className="mt-3 space-y-3 text-sm">
-          {ENVELOPE_RULES.map((r) => (
-            <div key={r.envelope}>
-              <p className="font-semibold">{r.envelope}</p>
-              <p>Avant 5 ans : {r.before5}.</p>
-              <p>Après 5 ans : {r.after5}.</p>
-            </div>
-          ))}
-          <p className="text-stone-500">
-            Règles simplifiées ; les taux exacts évoluent avec les lois de finances et seront affichés, datés, lors de
-            tes retraits.
+      {segment === 'repartition' && (
+        <div className="space-y-4">
+          <p className="text-stone-300">
+            Tes <span className="figure">{formatEuros(allocation.monthly)}</span> par mois, répartis en deux enveloppes.
           </p>
+          {allocation.alerts.map((a) => (
+            <Notice key={a.text} level={a.level}>
+              {a.text}
+            </Notice>
+          ))}
+          <ul className="border-t border-stone-800">
+            {allocation.pockets.map((p) => (
+              <PocketRow key={p.id} pocket={p} />
+            ))}
+          </ul>
+          <label className="block space-y-3">
+            <span className="flex justify-between text-[15px]">
+              <span>
+                PEA <strong>{100 - retraitsPct} %</strong>
+              </span>
+              <span>
+                Assurance-vie <strong>{retraitsPct} %</strong>
+              </span>
+            </span>
+            <SplitBar retraitsPct={retraitsPct} />
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={retraitsPct}
+              onChange={(e) => setOverride(Number(e.target.value))}
+              className="w-full accent-galaxy-lavender"
+              aria-label="Part de la poche retraits"
+            />
+          </label>
+          {retraitsPct !== allocation.suggestedRetraitsPct && (
+            <button type="button" className="btn-link" onClick={() => setOverride(allocation.suggestedRetraitsPct)}>
+              Revenir à la proposition ({allocation.suggestedRetraitsPct} %)
+            </button>
+          )}
+          {saveError && <Notice level="bloquant">{saveError}</Notice>}
+          {validatedOn ? (
+            <p className="text-[15px] text-stone-400">
+              Répartition validée le {formatDate(validatedOn)}.{' '}
+              <Link to="/comptes" className="btn-link">
+                Ouvrir mes comptes
+              </Link>
+            </p>
+          ) : (
+            <button type="button" className="btn-primary" disabled={saving || blocking} onClick={() => void save()}>
+              {saving ? 'Enregistrement…' : 'Valider cette répartition'}
+            </button>
+          )}
         </div>
-      </details>
+      )}
 
-      {saveError && <Notice level="bloquant">{saveError}</Notice>}
+      {segment === 'pourquoi' && (
+        <div className="space-y-5">
+          <ul className="space-y-3 border-t border-stone-800 pt-4">
+            {allocation.reasons.map((r) => (
+              <li key={r} className="flex gap-3">
+                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-galaxy-lavender" aria-hidden />
+                <span>{r}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="space-y-3 border-t border-stone-800 pt-4 text-[15px]">
+            <h2>Pourquoi ton rythme de retrait change tout</h2>
+            {ENVELOPE_RULES.map((r) => (
+              <p key={r.envelope}>
+                <strong>{r.envelope}</strong>{' '}
+                <span className="text-stone-300">
+                  avant 5 ans : {r.before5}. Après : {r.after5}.
+                </span>
+              </p>
+            ))}
+          </div>
+        </div>
+      )}
 
-      <section className="space-y-3">
-        {validatedOn ? (
-          <>
-            <Notice level="info">Répartition validée le {formatDate(validatedOn)}.</Notice>
-            <Link to="/comptes" className="btn-primary">
-              Ouvrir mes comptes
-            </Link>
-          </>
-        ) : (
-          <button type="button" className="btn-primary" disabled={saving || blocking} onClick={() => void save()}>
-            {saving ? 'Enregistrement…' : 'Valider cette répartition'}
-          </button>
-        )}
-      </section>
-
-      <PlatformSection pockets={allocation.pockets} />
-
-      <Link to="/profil" className="btn-link">
-        Voir ou modifier mon profil
-      </Link>
+      {segment === 'plateformes' && <PlatformSection pockets={allocation.pockets} />}
     </div>
   );
 }

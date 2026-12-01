@@ -39,13 +39,37 @@ export function ProfileSummary({ answers }: { answers: ProfileAnswers }) {
   const a = answers;
   const risk = riskProfile(a);
   const rows: { step: StepId; label: string; value: string }[] = [
-    { step: 'objectif', label: 'Objectif', value: a.objectives.map((o) => OBJECTIVE_LABELS[o]).join(' · ') || '—' },
-    { step: 'precaution', label: 'Épargne de précaution', value: a.precaution ? PRECAUTION_LABELS[a.precaution] : '—' },
-    { step: 'mensuel', label: 'Chaque mois', value: a.monthly ? `${formatEuros(a.monthly)} par mois` : '—' },
-    { step: 'depart', label: 'Montant de départ', value: a.initial ? formatEuros(a.initial) : 'Aucun' },
+    {
+      step: 'objectif',
+      label: 'Objectif',
+      value: a.objectives.map((o) => OBJECTIVE_LABELS[o]).join(', ') || '—',
+    },
+    {
+      step: 'precaution',
+      label: 'Épargne de précaution',
+      value: a.precaution ? PRECAUTION_LABELS[a.precaution] : '—',
+    },
+    {
+      step: 'mensuel',
+      label: 'Chaque mois',
+      value: a.monthly ? `${formatEuros(a.monthly)} par mois` : '—',
+    },
+    {
+      step: 'depart',
+      label: 'Montant de départ',
+      value: a.initial ? formatEuros(a.initial) : 'Aucun',
+    },
     { step: 'retrait', label: 'Retraits', value: rhythmSentence(a) },
-    { step: 'risque', label: 'Rapport au risque', value: risk ? RISK_LABELS[risk] : '—' },
-    { step: 'existant', label: 'Ce que tu as déjà', value: existingSentence(a) },
+    {
+      step: 'risque',
+      label: 'Rapport au risque',
+      value: risk ? RISK_LABELS[risk] : '—',
+    },
+    {
+      step: 'existant',
+      label: 'Ce que tu as déjà',
+      value: existingSentence(a),
+    },
     {
       step: 'fiscalite',
       label: 'Fiscalité',
@@ -59,17 +83,17 @@ export function ProfileSummary({ answers }: { answers: ProfileAnswers }) {
       label: 'Préférences',
       value: [a.device && DEVICE_LABELS[a.device], a.bank && BANK_LABELS[a.bank], a.autonomy && AUTONOMY_LABELS[a.autonomy]]
         .filter(Boolean)
-        .join(' · '),
+        .join(', '),
     },
   ];
 
   return (
-    <dl className="divide-y divide-stone-200 dark:divide-stone-800">
+    <dl className="divide-y divide-stone-800 border-y border-stone-800">
       {rows.map((r) => (
         <div key={r.step} className="flex items-start justify-between gap-3 py-3">
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wide text-stone-500">{r.label}</dt>
-            <dd className="mt-0.5">{r.value}</dd>
+            <dt className="text-[15px] text-stone-400">{r.label}</dt>
+            <dd className="mt-0.5 font-bold text-stone-50">{r.value}</dd>
           </div>
           <Link
             to={`/profil/questionnaire?etape=${STEPS.indexOf(r.step)}&retour=fiche`}
