@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { scrollContentToTop } from '../lib/contentScroll';
 import { StepFooter, StepNav } from '../components/AppShell';
 import { BackLink, InfoRow } from '../components/Rows';
 import { formatGain } from '../components/TrackingFigures';
@@ -28,7 +29,7 @@ import { useAsync } from '../lib/useAsync';
 function Line({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className={strong ? 'font-bold text-stone-50' : 'text-stone-400'}>{label}</dt>
+      <dt className={strong ? 'font-bold text-ink' : 'text-muted'}>{label}</dt>
       <dd className={strong ? 'figure text-xl' : 'font-bold tabular-nums'}>{value}</dd>
     </div>
   );
@@ -142,7 +143,7 @@ export function RetraitPage() {
     try {
       await repo.saveWithdrawal(record);
       setSaved(record);
-      window.scrollTo(0, 0);
+      scrollContentToTop();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Enregistrement impossible.');
     } finally {
@@ -153,7 +154,7 @@ export function RetraitPage() {
   const reachable = tax && gains > 0 ? (tax.blocked ? 2 : 3) : 1;
   const go = (i: number) => {
     setStep(i);
-    window.scrollTo(0, 0);
+    scrollContentToTop();
   };
   const shown = Math.min(step, reachable - 1);
 
@@ -161,7 +162,7 @@ export function RetraitPage() {
     <div>
       <BackLink to="/point" label="Ce mois" />
       <h1>Mon retrait</h1>
-      <p className="mb-3 text-stone-400">
+      <p className="mb-3 text-muted">
         {ENVELOPE_LABELS[platform.envelope]} chez {platform.name}, depuis le {formatDate(tracking.fundedOn)}
       </p>
 
@@ -212,7 +213,7 @@ export function RetraitPage() {
           {gains > 0 && (
             <>
               <EuroInput label="Montant que tu retires" value={amount} onChange={setAmount} placeholder={String(proposal)} />
-              <p className="text-[15px] text-stone-400">
+              <p className="text-[15px] text-muted">
                 Ta règle ({answers.rule === 'part_gains' ? `${answers.gainsShare ?? 50} % des gains` : 'tous les gains'}) propose{' '}
                 {formatEuros(proposal)}.
               </p>
@@ -229,8 +230,8 @@ export function RetraitPage() {
           )}
           {own.length > 0 && (
             <div className="pt-2">
-              <h2 className="mb-1 font-display text-[15px] text-stone-400">Tes retraits</h2>
-              <div className="border-t border-stone-800">
+              <h2 className="mb-1 font-display text-[15px] text-muted">Tes retraits</h2>
+              <div className="border-t border-line">
                 {[...own].reverse().map((w) => (
                   <InfoRow
                     key={w.id ?? w.doneOn}
@@ -257,15 +258,15 @@ export function RetraitPage() {
                 <Line label="Prélèvements sociaux" value={`− ${cents(tax.social)}`} />
                 <Line label="Impôt sur le revenu" value={`− ${cents(tax.incomeTax)}`} />
               </dl>
-              <div className="border-t border-stone-800 pt-3">
+              <div className="border-t border-line pt-3">
                 <Line label="Tu reçois environ" value={cents(tax.net)} strong />
               </div>
-              <ul className="list-disc space-y-1 pl-5 text-[15px] text-stone-400">
+              <ul className="list-disc space-y-1 pl-5 text-[15px] text-muted">
                 {tax.notes.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
               </ul>
-              <p className="text-xs text-stone-500">
+              <p className="text-[13px] text-muted">
                 Estimation selon les règles relevées le {formatDate(TAX.recordedOn)} ({TAX.sources}).
               </p>
             </>
@@ -275,13 +276,13 @@ export function RetraitPage() {
 
       {shown === 2 && (
         <div className="space-y-4">
-          <ol className="list-decimal space-y-2 pl-5 text-[15px] marker:font-display marker:text-galaxy-lavender">
+          <ol className="list-decimal space-y-2 pl-5 text-[15px] marker:font-display marker:text-accent">
             {steps.map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ol>
           <label className="block space-y-1">
-            <span className="text-[15px] text-stone-300">Date de ta demande</span>
+            <span className="text-[15px] text-body">Date de ta demande</span>
             <input className="input" type="date" value={doneOn} max={today} onChange={(e) => setDoneOn(e.target.value)} />
           </label>
           {error && <Notice level="bloquant">{error}</Notice>}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 export function Chevron() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-stone-500" aria-hidden>
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-muted" aria-hidden>
       <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -16,13 +16,13 @@ export function LinkRow({ to, title, detail, urgent }: { to: string; title: stri
       <span className="flex min-w-0 items-center gap-3 break-words">
         {urgent !== undefined && (
           <span
-            className={`h-2.5 w-2.5 shrink-0 rounded-full ${urgent ? 'bg-galaxy-silver' : 'ring-1 ring-inset ring-stone-600'}`}
+            className={`h-2.5 w-2.5 shrink-0 rounded-full ${urgent ? 'bg-accent' : 'ring-1 ring-inset ring-outline'}`}
             aria-hidden
           />
         )}
         <span className="min-w-0">
-          <span className="block font-bold text-stone-50">{title}</span>
-          {detail && <span className="block text-[15px] text-stone-400">{detail}</span>}
+          <span className="block font-bold text-ink">{title}</span>
+          {detail && <span className="block text-[15px] text-muted">{detail}</span>}
         </span>
       </span>
       <Chevron />
@@ -35,10 +35,10 @@ export function InfoRow({ label, value, sub }: { label: ReactNode; value: ReactN
   return (
     <div className="row items-start">
       <span className="min-w-0 break-words">
-        <span className="block font-bold text-stone-50">{label}</span>
-        {sub && <span className="block text-[15px] text-stone-400">{sub}</span>}
+        <span className="block font-bold text-ink">{label}</span>
+        {sub && <span className="block text-[15px] text-muted">{sub}</span>}
       </span>
-      <span className="shrink-0 text-right tabular-nums">{value}</span>
+      <span className="min-w-0 max-w-[55%] break-words text-right tabular-nums">{value}</span>
     </div>
   );
 }
@@ -46,7 +46,7 @@ export function InfoRow({ label, value, sub }: { label: ReactNode; value: ReactN
 /** Retour vers la page parente, en haut des écrans secondaires. */
 export function BackLink({ to, label }: { to: string; label: string }) {
   return (
-    <Link to={to} className="-ml-1 mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-galaxy-lavender">
+    <Link to={to} className="btn-link -ml-1 mb-2 gap-1">
       <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
         <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>

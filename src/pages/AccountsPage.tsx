@@ -14,8 +14,8 @@ export function StatusBadge({ status }: { status: keyof typeof STATUS_LABELS }) 
   const done = status === 'alimente';
   return (
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
-        done ? 'bg-galaxy-lavender text-galaxy-base' : 'text-stone-300 ring-1 ring-inset ring-stone-700'
+      className={`shrink-0 rounded-[5px] px-2 py-0.5 text-[13px] font-semibold ${
+        done ? 'bg-accent-surface text-accent' : 'bg-subtle text-body'
       }`}
     >
       {STATUS_LABELS[status]}
@@ -40,9 +40,9 @@ export function AccountsPage() {
   if (!plan || !profile) {
     return (
       <div className="space-y-4">
-        <h1>Plan</h1>
+        <h1>Comptes</h1>
         <SectionTabs items={PLAN_TABS} />
-        <p className="text-stone-300">Valide d'abord ta répartition : elle dit quels comptes ouvrir.</p>
+        <p className="text-body">Valide d'abord ta répartition : elle dit quels comptes ouvrir.</p>
         <Link to="/plan" className="btn-primary">
           Voir mon plan
         </Link>
@@ -56,9 +56,9 @@ export function AccountsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="mb-3">Plan</h1>
+        <h1 className="mb-3">Comptes</h1>
         <SectionTabs items={PLAN_TABS} />
-        <p className="text-stone-300">
+        <p className="text-body">
           {next
             ? `Prochaine étape : ${next.platform.envelope === 'pea' ? 'ton PEA' : 'ton assurance-vie'} chez ${next.platform.name}.`
             : 'Tous tes comptes sont ouverts et alimentés.'}
@@ -71,7 +71,7 @@ export function AccountsPage() {
         </Notice>
       )}
 
-      <ol className="border-t border-stone-800">
+      <ol className="space-y-3">
         {list.map(({ platform, pocket, account }, i) => {
           const guide = GUIDES[platform.id];
           const total = guideStepIds(guide).length;
@@ -79,17 +79,18 @@ export function AccountsPage() {
           const waiting = daysWaiting(account);
           const existing = hasExistingAccountFor(platform, profile.answers);
           return (
-            <li key={platform.id} className="border-b border-stone-800">
-              <Link to={`/comptes/${platform.id}`} className="flex items-center gap-4 py-4">
+            <li key={platform.id} className="surface group">
+              <Link to={`/comptes/${platform.id}`} className="flex min-h-12 items-center gap-3 hover:text-accent">
                 <span className="min-w-0 flex-1 space-y-2">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="font-bold">
-                      {i + 1}. {ENVELOPE_LABELS[platform.envelope]} <span className="font-normal text-stone-400">chez {platform.name}</span>
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{i + 1}. {ENVELOPE_LABELS[platform.envelope]}</span>
+                      <span className="block text-sm text-muted">{platform.name}</span>
                     </span>
                     <StatusBadge status={account.status} />
                   </span>
                   <span
-                    className="block h-1.5 rounded-full bg-stone-800"
+                    className="block h-1.5 rounded-full bg-line"
                     role="progressbar"
                     aria-label={`Avancement ${platform.name}`}
                     aria-valuemin={0}
@@ -97,13 +98,13 @@ export function AccountsPage() {
                     aria-valuenow={STATUS_ORDER.indexOf(account.status)}
                   >
                     <span
-                      className="block h-1.5 rounded-full bg-galaxy-lavender"
+                      className="block h-1.5 rounded-full bg-accent"
                       style={{
                         width: `${(STATUS_ORDER.indexOf(account.status) / (STATUS_ORDER.length - 1)) * 100}%`,
                       }}
                     />
                   </span>
-                  <span className="block text-[15px] text-stone-400">
+                  <span className="block text-[15px] text-muted">
                     {account.status === 'alimente' && account.fundedOn
                       ? `Premier versement de ${formatEuros(account.firstDeposit ?? 0)} le ${formatDate(account.fundedOn)}.`
                       : account.status === 'en_attente'
@@ -114,7 +115,7 @@ export function AccountsPage() {
                 <Chevron />
               </Link>
               {existing && (
-                <div className="pb-4">
+                <div className="mt-4">
                   <Notice level="attention">
                     Ton profil indique que tu as déjà un PEA : on ne peut en avoir qu'un seul. Garde-le, ou demande son transfert vers{' '}
                     {platform.name} pour conserver son ancienneté, plutôt que d'en ouvrir un second.

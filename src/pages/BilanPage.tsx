@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { scrollContentToTop } from '../lib/contentScroll';
 import { StepFooter, StepNav } from '../components/AppShell';
 import { BackLink, InfoRow } from '../components/Rows';
 import { TrackingFigures } from '../components/TrackingFigures';
@@ -142,7 +143,7 @@ export function BilanPage() {
     try {
       await repo.saveReview(review);
       setSaved(review);
-      window.scrollTo(0, 0);
+      scrollContentToTop();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Enregistrement impossible.');
     } finally {
@@ -155,26 +156,26 @@ export function BilanPage() {
     : `${formatEuros(since)} versés depuis ton premier versement du ${formatDate(start)}.`;
   const go = (i: number) => {
     setStep(i);
-    window.scrollTo(0, 0);
+    scrollContentToTop();
   };
 
   return (
     <div>
       <BackLink to="/point" label="Ce mois" />
       <h1>Ton bilan</h1>
-      <p className="mb-4 text-stone-400">{intro}</p>
+      <p className="mb-4 text-muted">{intro}</p>
       <StepNav label="Étapes du bilan" steps={BILAN_STEPS} current={step} onChange={go} />
 
       {step === 0 && (
         <div className="space-y-3">
           <TrackingFigures summary={summary} />
-          <p className="text-[15px] text-stone-400">{regularityText(summary.monthsDone, summary.monthsDue)}</p>
+          <p className="text-[15px] text-muted">{regularityText(summary.monthsDone, summary.monthsDue)}</p>
         </div>
       )}
 
       {step === 1 && (
         <div className="space-y-4">
-          <div className="border-t border-stone-800">
+          <div className="border-t border-line">
             {split.lines.map((l) => (
               <InfoRow
                 key={l.envelope}
@@ -184,7 +185,7 @@ export function BilanPage() {
               />
             ))}
           </div>
-          <p className="text-[15px] text-stone-400">
+          <p className="text-[15px] text-muted">
             Calculée sur {split.basis === 'valeur' ? 'la valeur des comptes' : 'les montants versés'}.
           </p>
           <Notice level={advice ? 'attention' : 'info'}>{advice ?? 'Ta répartition suit le plan : rien à changer.'}</Notice>
@@ -206,10 +207,10 @@ export function BilanPage() {
 
       {step === 3 && (
         <div className="space-y-4">
-          <p className="font-bold text-stone-50">Depuis la dernière fois, ta situation a-t-elle changé ?</p>
+          <p className="font-bold text-ink">Depuis la dernière fois, ta situation a-t-elle changé ?</p>
           <ChoiceList name="Ta situation" options={SITUATION_OPTIONS} value={situation} onChange={setSituation} />
           <label className="block space-y-1">
-            <span className="text-[15px] text-stone-300">Une note pour le prochain bilan (facultatif)</span>
+            <span className="text-[15px] text-body">Une note pour le prochain bilan (facultatif)</span>
             <textarea
               className="input min-h-[4.5rem]"
               maxLength={2000}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { scrollContentToTop } from '../lib/contentScroll';
 import { Segments } from '../components/AppShell';
 import { BackLink, InfoRow } from '../components/Rows';
 import { ChoiceList, ErrorBox, EuroInput, Loading, Notice } from '../components/ui';
@@ -69,15 +70,15 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
           ) : (
             <>
               <p>Il te reste à appliquer ces changements sur tes plateformes :</p>
-              <ol className="list-decimal space-y-2 pl-5 text-[15px] marker:font-display marker:text-galaxy-lavender">
+              <ol className="list-decimal space-y-2 pl-5 text-[15px] marker:font-display marker:text-accent">
                 {done.map((a) => (
                   <li key={a.text}>
                     {a.text}
-                    {a.warning && <span className="block text-amber-200">{a.warning}</span>}
+                    {a.warning && <span className="block text-amber-900">{a.warning}</span>}
                   </li>
                 ))}
               </ol>
-              <p className="text-sm text-stone-400">Le point du mois utilisera les nouveaux montants dès maintenant.</p>
+              <p className="text-sm text-muted">Le point du mois utilisera les nouveaux montants dès maintenant.</p>
             </>
           )}
           {done.some((a) => a.kind === 'ouvrir' || a.kind === 'continuer') ? (
@@ -109,7 +110,7 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
       const versionId = await repo.validateProfile(draft, label);
       await repo.savePlan(allocation, versionId);
       setDone(actions);
-      window.scrollTo(0, 0);
+      scrollContentToTop();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Enregistrement impossible.');
     } finally {
@@ -122,7 +123,7 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
       <div>
         <BackLink to="/profil" label="Plan" />
         <h1>Ajuster mon profil</h1>
-        <p className="text-stone-400">Tu vois l’effet sur ton plan avant de valider. Rien n’est vendu.</p>
+        <p className="text-muted">Tu vois l’effet sur ton plan avant de valider. Rien n’est vendu.</p>
       </div>
       <Segments
         label="Ce que tu ajustes"
@@ -137,7 +138,7 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
 
         {part === 'retraits' && (
           <section className="space-y-3">
-            <p className="font-bold text-stone-50">À quel rythme ?</p>
+            <p className="font-bold text-ink">À quel rythme ?</p>
             <ChoiceList name="Rythme de retrait" options={RHYTHM_OPTIONS} value={draft.rhythm} onChange={(rhythm) => update({ rhythm })} />
             {draft.rhythm === 'date' && (
               <label className="block space-y-1">
@@ -150,7 +151,7 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
                 />
               </label>
             )}
-            <p className="pt-2 font-bold text-stone-50">Que retires-tu à chaque fois ?</p>
+            <p className="pt-2 font-bold text-ink">Que retires-tu à chaque fois ?</p>
             <ChoiceList name="Ce que tu retires" options={RULE_OPTIONS} value={draft.rule} onChange={(rule) => update({ rule })} />
             {draft.rule === 'part_gains' && (
               <label className="block space-y-1">
@@ -172,19 +173,19 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
 
       {changed && !fieldError && plan && (
         <section className="space-y-3">
-          <h2 className="font-display text-[15px] text-stone-400">Effet sur ton plan</h2>
-          <div className="border-t border-stone-800">
+          <h2 className="font-display text-[15px] text-muted">Effet sur ton plan</h2>
+          <div className="border-t border-line">
             {changes.map((c) => (
               <InfoRow
                 key={c.envelope}
                 label={ENVELOPE_LABELS[c.envelope]}
-                sub={<span className="line-through decoration-stone-500">{formatEuros(c.before.monthly)} par mois</span>}
+                sub={<span className="line-through decoration-muted">{formatEuros(c.before.monthly)} par mois</span>}
                 value={<span className="figure text-lg">{formatEuros(c.after.monthly)}</span>}
               />
             ))}
           </div>
           {changes.every((c) => c.before.monthly === c.after.monthly) && (
-            <p className="text-[15px] text-stone-300">Les montants par enveloppe ne changent pas.</p>
+            <p className="text-[15px] text-body">Les montants par enveloppe ne changent pas.</p>
           )}
           {allocation.alerts.map((a) => (
             <Notice key={a.text} level={a.level}>
@@ -193,12 +194,12 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
           ))}
           {actions.length > 0 && (
             <div className="space-y-2">
-              <h3 className="font-bold text-stone-50">Ce que tu devras faire</h3>
-              <ol className="list-decimal space-y-2 pl-5 text-[15px] marker:font-display marker:text-galaxy-lavender">
+              <h3 className="font-bold text-ink">Ce que tu devras faire</h3>
+              <ol className="list-decimal space-y-2 pl-5 text-[15px] marker:font-display marker:text-accent">
                 {actions.map((a) => (
                   <li key={a.text}>
                     {a.text}
-                    {a.warning && <span className="block text-amber-200">{a.warning}</span>}
+                    {a.warning && <span className="block text-amber-900">{a.warning}</span>}
                   </li>
                 ))}
               </ol>
@@ -208,8 +209,8 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
       )}
 
       {changed && (
-        <section className="space-y-3 border-t border-stone-800 pt-5">
-          <h2 className="font-bold text-stone-50">Pourquoi ce changement ?</h2>
+        <section className="space-y-3 border-t border-line pt-5">
+          <h2 className="font-bold text-ink">Pourquoi ce changement ?</h2>
           <ChoiceList name="Raison du changement" options={REASON_OPTIONS} value={reason} onChange={setReason} />
           {(error || fieldError) && <Notice level="bloquant">{error ?? fieldError}</Notice>}
           <button type="button" className="btn-primary" disabled={saving || !!blocking} onClick={() => void save()}>
@@ -218,13 +219,13 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
         </section>
       )}
 
-      <p className="text-[15px] text-stone-400">
+      <p className="text-[15px] text-muted">
         Ton rapport au risque, ta situation ou ta fiscalité ont changé ?{' '}
         <Link to="/profil/questionnaire?etape=1" className="btn-link">
           Refaire tout le questionnaire
         </Link>
       </p>
-      {plan && <p className="text-xs text-stone-500">Plan actuel validé le {formatDate(plan.createdAt)}.</p>}
+      {plan && <p className="text-[13px] text-muted">Plan actuel validé le {formatDate(plan.createdAt)}.</p>}
     </div>
   );
 }

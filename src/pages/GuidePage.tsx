@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { scrollContentToTop } from '../lib/contentScroll';
 import { StepFooter, StepNav } from '../components/AppShell';
 import { BackLink } from '../components/Rows';
 import { ErrorBox, EuroInput, Loading, Notice } from '../components/ui';
@@ -54,9 +55,9 @@ function Checklist({
             <label className="flex items-start gap-3">
               <input type="checkbox" className="check mt-0.5" checked={checked} disabled={disabled} onChange={() => onToggle(s.id)} />
               <span className="space-y-1">
-                <span className={`block font-bold ${checked ? 'text-stone-500 line-through' : 'text-stone-50'}`}>{fill(s.title)}</span>
-                {s.detail && <span className="block text-[15px] text-stone-400">{fill(s.detail)}</span>}
-                {s.warning && <span className="block text-[15px] text-amber-300">⚠ {fill(s.warning)}</span>}
+                <span className={`block font-bold ${checked ? 'text-muted line-through' : 'text-ink'}`}>{fill(s.title)}</span>
+                {s.detail && <span className="block text-[15px] text-muted">{fill(s.detail)}</span>}
+                {s.warning && <span className="block text-[15px] text-amber-900">⚠ {fill(s.warning)}</span>}
               </span>
             </label>
           </li>
@@ -143,18 +144,18 @@ export function GuidePage() {
   }
   const go = (i: number) => {
     setStep(i);
-    window.scrollTo(0, 0);
+    scrollContentToTop();
   };
   const toggle = (id: string) => void save(toggleStep(account, id));
 
   return (
     <div>
       <BackLink to="/comptes" label="Comptes" />
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h1>{platform.name}</h1>
         <StatusBadge status={account.status} />
       </div>
-      <p className="mb-4 text-stone-400">
+      <p className="mb-4 text-muted">
         {ENVELOPE_LABELS[platform.envelope]}, {guide.duration} pour le dossier
       </p>
 
@@ -170,7 +171,7 @@ export function GuidePage() {
 
       {current > 0 && current < statusIndex && (
         <div className="space-y-5">
-          {current === 1 && <p className="text-[15px] text-stone-300">{guide.where}</p>}
+          {current === 1 && <p className="text-[15px] text-body">{guide.where}</p>}
           <Checklist steps={guide.sections[current - 1].steps} done={account.doneSteps} disabled={saving} onToggle={toggle} />
           {fillingIn && (
             <a href={guide.startUrl} target="_blank" rel="noreferrer" className="btn-secondary">
@@ -184,7 +185,7 @@ export function GuidePage() {
         <div className="space-y-4">
           {fillingIn && (
             <>
-              <p className="text-[15px] text-stone-300">
+              <p className="text-[15px] text-body">
                 Quand tu as validé ton dossier sur {platform.name}, dis-le ici : on suivra le délai de validation. {guide.validationDelay}
               </p>
               <button type="button" className="btn-primary" disabled={saving} onClick={() => void save(markSubmitted(account))}>
@@ -195,7 +196,7 @@ export function GuidePage() {
 
           {account.status === 'en_attente' && (
             <>
-              <p className="text-[15px] text-stone-300">
+              <p className="text-[15px] text-body">
                 Dossier envoyé {account.submittedAt ? `le ${formatDate(account.submittedAt)}` : ''}. {guide.validationDelay}
               </p>
               {waiting !== null && waiting > guide.validationDays && (
@@ -204,7 +205,7 @@ export function GuidePage() {
                 </Notice>
               )}
               <label className="block space-y-1">
-                <span className="text-[15px] text-stone-300">Date de l'e-mail de confirmation</span>
+                <span className="text-[15px] text-body">Date de l'e-mail de confirmation</span>
                 <input type="date" className="input" value={date} max={today()} onChange={(e) => setDate(e.target.value)} />
               </label>
               <button type="button" className="btn-primary" disabled={saving || !date} onClick={() => void save(markOpened(account, date))}>
@@ -215,13 +216,13 @@ export function GuidePage() {
 
           {account.status === 'ouvert' && (
             <>
-              <p className="text-[15px] text-stone-300">
-                Premier versement conseillé : <strong className="text-stone-50">{formatEuros(advice)}</strong>. {guide.firstDeposit}
+              <p className="text-[15px] text-body">
+                Premier versement conseillé : <strong className="text-ink">{formatEuros(advice)}</strong>. {guide.firstDeposit}
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <EuroInput label="Montant versé" value={amount} onChange={setAmount} placeholder={String(advice)} />
                 <label className="block space-y-1">
-                  <span className="text-[15px] text-stone-300">Date du versement</span>
+                  <span className="text-[15px] text-body">Date du versement</span>
                   <input type="date" className="input" value={date} max={today()} onChange={(e) => setDate(e.target.value)} />
                 </label>
               </div>
@@ -274,7 +275,7 @@ export function GuidePage() {
         onNext={current < titles.length - 1 ? () => go(current + 1) : undefined}
       />
 
-      <p className="mt-6 text-xs text-stone-500">
+      <p className="mt-6 text-[13px] text-muted">
         Guide rédigé le {formatDate(guide.writtenOn)} à partir des informations publiques de {platform.name}. Les écrans peuvent avoir
         changé depuis : en cas de doute, suis ce que la plateforme affiche. Sources :{' '}
         {guide.sources.map((s, i) => (

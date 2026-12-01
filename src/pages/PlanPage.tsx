@@ -24,18 +24,18 @@ const ENVELOPE_RULES = [
 function PocketRow({ pocket }: { pocket: Pocket }) {
   const isRetraits = pocket.id === 'retraits';
   return (
-    <li className="border-b border-stone-800 py-4">
+    <li className="border-b border-line py-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-bold">
           {ENVELOPE_LABELS[pocket.envelope]}{' '}
-          <span className="font-normal text-stone-400">{isRetraits ? 'pour tes retraits' : 'pour le long terme'}</span>
+          <span className="font-normal text-muted">{isRetraits ? 'pour tes retraits' : 'pour le long terme'}</span>
         </h2>
         <span className="figure shrink-0 text-xl">
           {formatEuros(pocket.monthly)}
-          <span className="font-sans text-[15px] font-normal text-stone-400"> / mois</span>
+          <span className="font-sans text-[15px] font-normal text-muted"> / mois</span>
         </span>
       </div>
-      <p className="mt-1 text-[15px] text-stone-400">
+      <p className="mt-1 text-[15px] text-muted">
         {pocket.initial > 0 && `${formatEuros(pocket.initial)} au départ. `}
         {isRetraits
           ? pocket.securedPct > 0
@@ -50,9 +50,9 @@ function PocketRow({ pocket }: { pocket: Pocket }) {
 /** La répartition en une barre : lavande pour le PEA, bleu cosmique pour l'assurance-vie. */
 function SplitBar({ retraitsPct }: { retraitsPct: number }) {
   return (
-    <div className="flex h-4 overflow-hidden rounded-full" aria-hidden>
-      <span className="bg-galaxy-lavender" style={{ width: `${100 - retraitsPct}%` }} />
-      <span className="bg-brand-600" style={{ width: `${retraitsPct}%` }} />
+    <div className="flex h-3 overflow-hidden rounded-sm" aria-hidden>
+      <span className="bg-accent" style={{ width: `${100 - retraitsPct}%` }} />
+      <span className="bg-accent-secondary" style={{ width: `${retraitsPct}%` }} />
     </div>
   );
 }
@@ -95,7 +95,7 @@ export function PlanPage() {
       <div className="space-y-4">
         <h1>Plan</h1>
         <SectionTabs items={PLAN_TABS} />
-        <p className="text-stone-300">Ta recommandation se construit à partir de ton profil. Termine-le et valide ta fiche pour la voir.</p>
+        <p className="text-body">Ta recommandation se construit à partir de ton profil. Termine-le et valide ta fiche pour la voir.</p>
         <Link to="/profil/questionnaire" className="btn-primary">
           {profile ? 'Reprendre mon profil' : 'Commencer mon profil'}
         </Link>
@@ -139,16 +139,17 @@ export function PlanPage() {
         ]}
       >
         {segment === 'repartition' && (
-          <div className="space-y-4">
-            <p className="text-stone-300">
-              Tes <span className="figure">{formatEuros(allocation.monthly)}</span> par mois, répartis en deux enveloppes.
-            </p>
+          <div className="surface space-y-5">
+            <div>
+              <p className="text-sm font-medium text-muted">Budget mensuel</p>
+              <p className="figure mt-1 text-3xl font-medium">{formatEuros(allocation.monthly)}</p>
+            </div>
             {allocation.alerts.map((a) => (
               <Notice key={a.text} level={a.level}>
                 {a.text}
               </Notice>
             ))}
-            <ul className="border-t border-stone-800">
+            <ul className="border-t border-line">
               {allocation.pockets.map((p) => (
                 <PocketRow key={p.id} pocket={p} />
               ))}
@@ -170,7 +171,7 @@ export function PlanPage() {
                 step={5}
                 value={retraitsPct}
                 onChange={(e) => setOverride(Number(e.target.value))}
-                className="w-full accent-galaxy-lavender"
+                className="h-11 w-full accent-accent"
                 aria-label="Part de la poche retraits"
               />
             </label>
@@ -181,7 +182,7 @@ export function PlanPage() {
             )}
             {saveError && <Notice level="bloquant">{saveError}</Notice>}
             {validatedOn ? (
-              <p className="text-[15px] text-stone-400">
+              <p className="text-[15px] text-muted">
                 Répartition validée le {formatDate(validatedOn)}.{' '}
                 <Link to="/comptes" className="btn-link">
                   Ouvrir mes comptes
@@ -197,20 +198,20 @@ export function PlanPage() {
 
         {segment === 'pourquoi' && (
           <div className="space-y-5">
-            <ul className="space-y-3 border-t border-stone-800 pt-4">
+            <ul className="space-y-3 border-t border-line pt-4">
               {allocation.reasons.map((r) => (
                 <li key={r} className="flex gap-3">
-                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-galaxy-lavender" aria-hidden />
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
                   <span>{r}</span>
                 </li>
               ))}
             </ul>
-            <div className="space-y-3 border-t border-stone-800 pt-4 text-[15px]">
+            <div className="space-y-3 border-t border-line pt-4 text-[15px]">
               <h2>Pourquoi ton rythme de retrait change tout</h2>
               {ENVELOPE_RULES.map((r) => (
                 <p key={r.envelope}>
                   <strong>{r.envelope}</strong>{' '}
-                  <span className="text-stone-300">
+                  <span className="text-body">
                     avant 5 ans : {r.before5}. Après : {r.after5}.
                   </span>
                 </p>

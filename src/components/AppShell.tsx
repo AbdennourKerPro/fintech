@@ -16,11 +16,9 @@ const TABS: Tab[] = [
     to: '/',
     label: 'Accueil',
     match: ['/'],
-    // Une orbite et sa planète.
     icon: (
       <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden>
-        <ellipse cx="12" cy="12" rx="9" ry="9" {...stroke} />
-        <circle cx="12" cy="3" r="2.2" fill="currentColor" />
+        <path d="M3.5 10 12 3.5l8.5 6.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19zM9 20.5v-6h6v6" {...stroke} />
       </svg>
     ),
   },
@@ -64,33 +62,29 @@ function isActive(tab: Tab, path: string): boolean {
   return tab.match.some((m) => (m === '/' ? path === '/' : path === m || path.startsWith(`${m}/`)));
 }
 
-/** Barre d'onglets fixée en bas, au-dessus de la zone du geste d'accueil de l'iPhone. */
+export function Brand() {
+  return (
+    <span className="brand-lockup">
+      <img src="/icon.svg" width="32" height="32" alt="" className="brand-mark" />
+      Fin
+    </span>
+  );
+}
+
 export function TabBar() {
   const { pathname } = useLocation();
+
   return (
-    <nav
-      aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-800 bg-stone-950/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
-    >
-      <ul className="mx-auto flex max-w-xl">
-        {TABS.map((tab) => {
-          const active = isActive(tab, pathname);
-          return (
-            <li key={tab.to} className="flex-1">
-              <Link
-                to={tab.to}
-                aria-current={active ? 'page' : undefined}
-                className={`relative flex flex-col items-center gap-0.5 pb-1.5 pt-2.5 text-[11px] font-bold transition-colors ${
-                  active ? 'text-stone-50' : 'text-stone-500 hover:text-stone-200'
-                }`}
-              >
-                {active && <span className="absolute top-0 h-[3px] w-8 rounded-b-full bg-galaxy-lavender" aria-hidden />}
-                {tab.icon}
-                {tab.label}
-              </Link>
-            </li>
-          );
-        })}
+    <nav aria-label="Navigation principale" className="md:px-4">
+      <ul className="mx-auto grid max-w-xl grid-cols-4 gap-1 px-2 py-2 md:grid-cols-1 md:px-0">
+        {TABS.map((tab) => (
+          <li key={tab.to} className="min-w-0">
+            <Link to={tab.to} aria-current={isActive(tab, pathname) ? 'page' : undefined} className="nav-link">
+              {tab.icon}
+              {tab.label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );
@@ -100,7 +94,7 @@ export function TabBar() {
 export function SectionTabs({ items }: { items: { to: string; label: string; match?: string[] }[] }) {
   const { pathname } = useLocation();
   return (
-    <nav aria-label="Sous-sections" className="mb-4 flex flex-wrap gap-x-4 border-b border-stone-800 sm:gap-x-6">
+    <nav aria-label="Sous-sections" className="mb-6 flex flex-wrap gap-x-6 border-b border-line sm:gap-x-8">
       {items.map((it) => {
         const active = (it.match ?? [it.to]).some((m) => pathname === m || pathname.startsWith(`${m}/`));
         return (
@@ -108,9 +102,7 @@ export function SectionTabs({ items }: { items: { to: string; label: string; mat
             key={it.to}
             to={it.to}
             aria-current={active ? 'page' : undefined}
-            className={`-mb-px inline-flex min-h-11 items-center border-b-2 font-display text-[15px] transition-colors ${
-              active ? 'border-galaxy-lavender text-stone-50' : 'border-transparent text-stone-500 hover:text-stone-200'
-            }`}
+            className="section-tab"
           >
             {it.label}
           </Link>
@@ -172,7 +164,7 @@ export function Segments<T extends string>({
       <div
         role="tablist"
         aria-label={label}
-        className="mb-5 grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-stone-900 p-1 ring-1 ring-inset ring-stone-800"
+        className="segment-list"
       >
         {options.map((o, index) => (
           <button
@@ -185,9 +177,7 @@ export function Segments<T extends string>({
             tabIndex={o.value === value ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(event) => moveFocus(event, index)}
-            className={`min-h-11 rounded-full px-1 py-1.5 text-[15px] font-bold transition-colors ${
-              o.value === value ? 'bg-stone-100 text-galaxy-base' : 'text-stone-400 hover:text-stone-100'
-            }`}
+            className="segment"
           >
             {o.label}
           </button>
@@ -202,7 +192,7 @@ export function Segments<T extends string>({
 
 /**
  * Étapes d'un parcours (bilan, retrait) : une étape à l'écran à la fois,
- * des points reliés comme sur l'orbite, l'étape en cours nommée en dessous.
+ * les étapes accessibles restent visibles pendant le parcours.
  */
 export function StepNav({
   steps,
@@ -218,9 +208,13 @@ export function StepNav({
   reachable?: number;
 }) {
   return (
-    <div className="mb-5">
+    <div className="mb-6 space-y-3 rounded-[var(--radius-panel)] border border-line bg-white p-2 min-[360px]:p-3 sm:p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <p className="font-semibold text-ink">{steps[current]}</p>
+        <span className="text-sm tabular-nums text-muted">Étape {current + 1} sur {steps.length}</span>
+      </div>
       <div role="group" aria-label={label} className="relative flex items-center justify-between">
-        <span className="absolute inset-x-3 top-1/2 h-px -translate-y-1/2 bg-stone-700" aria-hidden />
+        <span className="absolute inset-x-3 top-1/2 h-px -translate-y-1/2 bg-outline" aria-hidden />
         {steps.map((s, i) => {
           const active = i === current;
           const done = i < current;
@@ -236,10 +230,10 @@ export function StepNav({
             >
               <span className={`grid h-8 w-8 place-items-center rounded-full font-display text-[13px] font-bold transition-colors ${
                 active
-                  ? 'bg-galaxy-silver text-galaxy-base'
+                  ? 'bg-accent text-white'
                   : done
-                    ? 'bg-galaxy-lavender text-galaxy-base'
-                    : 'bg-stone-950 text-stone-400 ring-1 ring-inset ring-stone-600 group-hover:text-stone-100'
+                    ? 'bg-accent-surface text-accent'
+                    : 'bg-white text-muted ring-1 ring-inset ring-outline group-hover:text-ink'
               }`}>
                 {i + 1}
               </span>
@@ -247,7 +241,6 @@ export function StepNav({
           );
         })}
       </div>
-      <p className="mt-2.5 font-display text-[15px] text-stone-300">{steps[current]}</p>
     </div>
   );
 }

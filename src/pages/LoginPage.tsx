@@ -44,71 +44,75 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-[78vh] flex-col justify-center space-y-6">
-      <div className="space-y-3">
-        <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden>
-          <circle cx="32" cy="32" r="24" fill="none" stroke="#a490c2" strokeOpacity="0.5" strokeWidth="1.5" />
-          <circle cx="32" cy="8" r="5" fill="#e6e6fa" />
-          <circle cx="53" cy="44" r="3" fill="#a490c2" />
-          <circle cx="13" cy="46" r="2" fill="#7a6a99" />
-        </svg>
-        <p className="font-display text-[2.6rem] font-semibold leading-none text-stone-50">Fin</p>
-        <h1 className="text-stone-300">Connexion</h1>
-        <p className="break-words text-[15px] text-stone-400">
-          {step === 'email' ? "Pas de mot de passe : on t'envoie un code par e-mail." : `Saisis le code reçu sur ${email}.`}
-        </p>
+    <section className="login-screen" data-enter aria-labelledby="login-intro">
+      <div className="wrap login-layout">
+        <div className="login-intro">
+          <h1 id="login-intro">Ton plan d’investissement</h1>
+          <p className="mt-3 max-w-[34ch] text-body sm:text-lg">
+            Prépare ta répartition et retrouve tes 12 derniers mois de versements.
+          </p>
+        </div>
+
+        <div className="surface space-y-5">
+          <div>
+            <h2 id="login-title" className="text-[1.65rem] font-medium tracking-tight">Connexion</h2>
+            <p className="mt-1 break-words text-[15px] text-muted">
+              {step === 'email' ? "Connecte-toi avec un code reçu par e-mail." : `Saisis le code reçu sur ${email}.`}
+            </p>
+          </div>
+
+          {step === 'email' ? (
+            <form key="email" onSubmit={onSendCode} aria-labelledby="login-title" aria-busy={busy} className="space-y-4">
+              <label className="block space-y-1">
+                <span className="text-[15px] text-body">Adresse e-mail</span>
+                <input ref={field} className="input" type="email" autoComplete="email" required readOnly={busy} value={email} onChange={(e) => setEmail(e.target.value)} />
+              </label>
+              <button type="submit" className="btn-primary" disabled={busy || !email}>
+                {busy ? 'Envoi…' : 'Recevoir un code'}
+              </button>
+            </form>
+          ) : (
+            <form key="code" onSubmit={onVerify} aria-labelledby="login-title" aria-busy={busy} className="space-y-4">
+              <label className="block space-y-1">
+                <span className="text-[15px] text-body">Code reçu par e-mail</span>
+                <input
+                  ref={field}
+                  className="input tracking-[0.3em]"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]*"
+                  maxLength={10}
+                  required
+                  readOnly={busy}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                />
+              </label>
+              <button type="submit" className="btn-primary" disabled={busy || code.length < 6}>
+                {busy ? 'Vérification…' : 'Se connecter'}
+              </button>
+              <button
+                type="button"
+                className="btn-link"
+                disabled={busy}
+                onClick={() => {
+                  setStep('email');
+                  setCode('');
+                  setError(null);
+                }}
+              >
+                Changer d'adresse ou redemander un code
+              </button>
+            </form>
+          )}
+
+          {error && (
+            <p role="alert" className="notice border-red-200 bg-red-50 text-red-900">
+              {error}
+            </p>
+          )}
+        </div>
       </div>
-
-      {step === 'email' ? (
-        <form key="email" onSubmit={onSendCode} aria-busy={busy} className="space-y-4">
-          <label className="block space-y-1">
-            <span className="text-[15px] text-stone-300">Adresse e-mail</span>
-            <input ref={field} className="input" type="email" autoComplete="email" required readOnly={busy} value={email} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          <button type="submit" className="btn-primary" disabled={busy || !email}>
-            {busy ? 'Envoi…' : 'Recevoir un code'}
-          </button>
-        </form>
-      ) : (
-        <form key="code" onSubmit={onVerify} aria-busy={busy} className="space-y-4">
-          <label className="block space-y-1">
-            <span className="text-[15px] text-stone-300">Code reçu par e-mail</span>
-            <input
-              ref={field}
-              className="input tracking-[0.3em]"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]*"
-              maxLength={10}
-              required
-              readOnly={busy}
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-            />
-          </label>
-          <button type="submit" className="btn-primary" disabled={busy || code.length < 6}>
-            {busy ? 'Vérification…' : 'Se connecter'}
-          </button>
-          <button
-            type="button"
-            className="btn-link"
-            disabled={busy}
-            onClick={() => {
-              setStep('email');
-              setCode('');
-              setError(null);
-            }}
-          >
-            Changer d'adresse ou redemander un code
-          </button>
-        </form>
-      )}
-
-      {error && (
-        <p role="alert" className="rounded-xl bg-red-950 p-3 text-sm text-red-200">
-          {error}
-        </p>
-      )}
-    </div>
+    </section>
   );
 }

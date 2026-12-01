@@ -99,7 +99,6 @@ export function QuestionnairePage() {
   const goTo = (i: number) => {
     setError(null);
     setParams({ etape: String(i) });
-    window.scrollTo?.(0, 0);
   };
 
   async function next() {
@@ -147,10 +146,10 @@ export function QuestionnairePage() {
         <div className="space-y-2">
           <div className="flex gap-1" aria-hidden>
             {STEPS.slice(1, -1).map((id, i) => (
-              <span key={id} className={`h-1 flex-1 rounded-full ${i < stepIndex ? 'bg-galaxy-lavender' : 'bg-stone-800'}`} />
+              <span key={id} className={`h-1 flex-1 rounded-full ${i < stepIndex ? 'bg-accent' : 'bg-line'}`} />
             ))}
           </div>
-          <p className="font-display text-[13px] text-stone-400">
+          <p className="font-display text-[13px] text-muted">
             Étape {stepIndex} sur {STEPS.length - 2}
           </p>
         </div>
@@ -162,7 +161,12 @@ export function QuestionnairePage() {
 
       {error && <Notice level="bloquant">{error}</Notice>}
 
-      <div className="flex flex-row-reverse gap-3 pt-2">
+      <div className="flex gap-3 pt-2">
+        {stepIndex > 0 && (
+          <button type="button" className="btn-secondary flex-1" disabled={busy} onClick={() => goTo(stepIndex - 1)}>
+            Retour
+          </button>
+        )}
         {step === 'fiche' ? (
           <button type="button" className="btn-primary flex-[2]" disabled={busy} onClick={() => void validate()}>
             {busy ? 'Enregistrement…' : "C'est bien moi"}
@@ -172,18 +176,13 @@ export function QuestionnairePage() {
             {busy ? 'Enregistrement…' : step === 'accueil' ? 'Commencer' : 'Continuer'}
           </button>
         )}
-        {stepIndex > 0 && (
-          <button type="button" className="btn-secondary flex-1" disabled={busy} onClick={() => goTo(stepIndex - 1)}>
-            Retour
-          </button>
-        )}
       </div>
     </div>
   );
 }
 
 function Help({ children }: { children: ReactNode }) {
-  return <p className="text-[15px] text-stone-400">{children}</p>;
+  return <p className="text-[15px] text-muted">{children}</p>;
 }
 
 function StepBody({
@@ -239,7 +238,7 @@ function StepBody({
         <>
           <EuroInput label="Montant mensuel" placeholder="200" value={a.monthly} onChange={(monthly) => update({ monthly })} />
           <div className="space-y-2">
-            <p className="font-bold text-stone-50">
+            <p className="font-bold text-ink">
               Si ce mois-ci tu avais une dépense imprévue, pourrais-tu quand même verser ce montant ?
             </p>
             <ChoiceList
@@ -288,7 +287,7 @@ function StepBody({
           )}
           {effect && <Notice level="info">{effect}</Notice>}
           <div className="space-y-2 pt-2">
-            <p className="font-bold text-stone-50">Que veux-tu retirer à chaque fois ?</p>
+            <p className="font-bold text-ink">Que veux-tu retirer à chaque fois ?</p>
             <ChoiceList name="Règle de retrait" options={options(RULE_LABELS)} value={a.rule} onChange={(rule) => update({ rule })} />
           </div>
           {a.rule === 'part_gains' && (
@@ -316,7 +315,7 @@ function StepBody({
           <Help>Pas de bonne ou de mauvaise réponse : réponds comme tu réagirais vraiment.</Help>
           {SCENARIOS.map((s, i) => (
             <div key={s.id} className="card space-y-3">
-              <p className="font-bold text-stone-50">{s.text}</p>
+              <p className="font-bold text-ink">{s.text}</p>
               <ChoiceList
                 name={`Scénario ${i + 1}`}
                 options={options(SCENARIO_CHOICES)}
@@ -348,7 +347,7 @@ function StepBody({
                   <label className="flex items-center gap-3">
                     <input
                       type="checkbox"
-                      className="h-5 w-5 accent-brand-700"
+                      className="h-5 w-5 accent-accent"
                       checked={acc.has}
                       onChange={(e) =>
                         update({
@@ -396,7 +395,7 @@ function StepBody({
       return (
         <>
           <div className="space-y-2">
-            <p className="font-bold text-stone-50">Es-tu résident fiscal en France ?</p>
+            <p className="font-bold text-ink">Es-tu résident fiscal en France ?</p>
             <ChoiceList
               name="Résidence fiscale"
               options={[...YES_NO]}
@@ -405,7 +404,7 @@ function StepBody({
             />
           </div>
           <div className="space-y-2">
-            <p className="font-bold text-stone-50">Ta tranche d'imposition (taux marginal)</p>
+            <p className="font-bold text-ink">Ta tranche d'imposition (taux marginal)</p>
             <Help>
               Elle sert à estimer l'impôt sur tes retraits. Si tu ne la connais pas, choisis « Je ne sais pas » : l'outil prendra une
               hypothèse prudente et te le dira.
@@ -424,15 +423,15 @@ function StepBody({
       return (
         <>
           <div className="space-y-2">
-            <p className="font-bold text-stone-50">Tu gères tes comptes plutôt…</p>
+            <p className="font-bold text-ink">Tu gères tes comptes plutôt…</p>
             <ChoiceList name="Appareil" options={options(DEVICE_LABELS)} value={a.device} onChange={(device) => update({ device })} />
           </div>
           <div className="space-y-2">
-            <p className="font-bold text-stone-50">Tu préfères…</p>
+            <p className="font-bold text-ink">Tu préfères…</p>
             <ChoiceList name="Type de banque" options={options(BANK_LABELS)} value={a.bank} onChange={(bank) => update({ bank })} />
           </div>
           <div className="space-y-2">
-            <p className="font-bold text-stone-50">Pour tes placements, tu veux…</p>
+            <p className="font-bold text-ink">Pour tes placements, tu veux…</p>
             <ChoiceList
               name="Autonomie"
               options={options(AUTONOMY_LABELS)}

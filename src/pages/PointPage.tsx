@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LinkRow } from '../components/Rows';
 import { ErrorBox, EuroInput, Loading, Notice } from '../components/ui';
@@ -26,21 +26,21 @@ const STATUSES = Object.keys(CHECKIN_LABELS) as CheckinStatus[];
 
 /** Choix du statut en pastilles côte à côte, plus compact qu'une liste. */
 function StatusPills({ name, value, onChange }: { name: string; value?: CheckinStatus; onChange: (s: CheckinStatus) => void }) {
+  const groupId = useId();
   return (
-    <div role="radiogroup" aria-label={name} className="grid grid-cols-3 gap-1.5">
-      {STATUSES.map((s) => (
-        <button
-          key={s}
-          type="button"
-          role="radio"
-          aria-checked={value === s}
-          onClick={() => onChange(s)}
-          className={`rounded-full px-2 py-1.5 text-[15px] font-bold transition-colors ${
-            value === s ? 'bg-stone-100 text-galaxy-base' : 'text-stone-300 ring-1 ring-inset ring-stone-700'
-          }`}
-        >
-          {CHECKIN_LABELS[s]}
-        </button>
+    <div role="radiogroup" aria-label={name} className="grid grid-cols-3 gap-1.5 sm:gap-2">
+      {STATUSES.map((status) => (
+        <label key={status} className="cursor-pointer">
+          <input
+            type="radio"
+            name={groupId}
+            value={status}
+            checked={value === status}
+            onChange={() => onChange(status)}
+            className="peer sr-only"
+          />
+          <span className="status-choice">{CHECKIN_LABELS[status]}</span>
+        </label>
       ))}
     </div>
   );
@@ -66,7 +66,7 @@ function CheckinBlock({
   const [error, setError] = useState<string | null>(null);
   const title = (
     <>
-      {ENVELOPE_LABELS[item.platform.envelope]} <span className="font-normal text-stone-400">chez {item.platform.name}</span>
+      {ENVELOPE_LABELS[item.platform.envelope]} <span className="font-normal text-muted">chez {item.platform.name}</span>
     </>
   );
 
@@ -96,15 +96,15 @@ function CheckinBlock({
   if (existing && !editing) {
     const advice = checkinAdvice(existing);
     return (
-      <li className="space-y-2 border-b border-stone-800 py-4">
+      <li className="surface space-y-2">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="font-bold">{title}</h2>
           <button type="button" className="btn-link shrink-0" onClick={() => setEditing(true)}>
             Modifier
           </button>
         </div>
-        <p className="text-[15px] text-stone-300">
-          <span className="font-bold text-stone-50">{CHECKIN_LABELS[existing.status]}</span> : {formatEuros(existing.deposited)} versés sur{' '}
+        <p className="text-[15px] text-body">
+          <span className="font-bold text-ink">{CHECKIN_LABELS[existing.status]}</span> : {formatEuros(existing.deposited)} versés sur{' '}
           {formatEuros(existing.planned)} prévus
           {existing.reportedValue !== null && `, valeur affichée ${formatEuros(existing.reportedValue)}`}.
         </p>
@@ -114,13 +114,13 @@ function CheckinBlock({
   }
 
   return (
-    <li className="space-y-2.5 border-b border-stone-800 py-3.5">
+    <li className="surface space-y-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-bold">{title}</h2>
         <span className="figure shrink-0">{formatEuros(item.planned)}</span>
       </div>
       <StatusPills name={`Versement ${item.platform.name}`} value={status} onChange={setStatus} />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 min-[400px]:grid-cols-2">
         {status !== 'saute' && (
           <EuroInput label="Montant versé" value={deposited} onChange={setDeposited} placeholder={String(item.planned)} />
         )}
@@ -161,7 +161,7 @@ export function PointPage() {
     return (
       <div className="space-y-4">
         <h1>Ce mois</h1>
-        <p className="text-stone-300">Le point du mois commence une fois ta répartition validée.</p>
+        <p className="text-body">Le point du mois commence une fois ta répartition validée.</p>
         <Link to="/plan" className="btn-primary">
           Voir mon plan
         </Link>
@@ -186,14 +186,14 @@ export function PointPage() {
   return (
     <div>
       <h1>Ce mois</h1>
-      <p className="mb-4 text-stone-400">
+      <p className="mb-6 mt-2 text-muted">
         {monthName.charAt(0).toUpperCase() + monthName.slice(1)}
         {planned.length > 0 &&
           `, ${summary.done} versement${summary.done > 1 ? 's' : ''} noté${summary.done > 1 ? 's' : ''} sur ${summary.total}`}
       </p>
 
       {(isWithdrawalDue(nextOut) || reviewDue) && (
-        <ul className="border-t border-stone-800">
+        <ul className="mb-5 border-t border-line">
           {isWithdrawalDue(nextOut) && (
             <li>
               <LinkRow to="/retrait" title="Faire ton retrait" detail={`Échéance du ${formatDate(nextOut!)}`} urgent />
@@ -209,14 +209,14 @@ export function PointPage() {
 
       {planned.length === 0 ? (
         <div className="space-y-4">
-          <p className="text-stone-300">Le point du mois commence une fois un compte ouvert et alimenté.</p>
+          <p className="text-body">Le point du mois commence une fois un compte ouvert et alimenté.</p>
           <Link to="/comptes" className="btn-primary">
             Mes comptes
           </Link>
         </div>
       ) : (
         <>
-          <ul className={isWithdrawalDue(nextOut) || reviewDue ? '' : 'border-t border-stone-800'}>
+          <ul className="space-y-4">
             {planned.map((item) => (
               <CheckinBlock
                 key={item.platform.id}
@@ -228,14 +228,14 @@ export function PointPage() {
             ))}
           </ul>
           {summary.done === summary.total ? (
-            <p className="mt-4 text-[15px] text-stone-300">
+            <p className="mt-4 text-[15px] text-body">
               Point terminé : {formatEuros(summary.deposited)} versés sur {formatEuros(summary.planned)} prévus.{' '}
               <Link to="/suivi" className="btn-link">
                 Voir mon suivi
               </Link>
             </p>
           ) : (
-            <p className="mt-4 text-[15px] italic text-stone-400">{monthContext(month)}</p>
+            <p className="mt-4 text-[15px] italic text-muted">{monthContext(month)}</p>
           )}
         </>
       )}

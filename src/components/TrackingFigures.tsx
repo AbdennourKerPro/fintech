@@ -20,11 +20,11 @@ function Duel({ mine, livret }: { mine: number; livret: number }) {
   const max = Math.max(Math.abs(mine), Math.abs(livret), 1);
   const bar = (n: number) => `${(Math.abs(n) / max) * 100}%`;
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 text-[15px] text-stone-300" aria-hidden>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 text-[15px] text-body" aria-hidden>
       <span>Toi</span>
-      <span className="h-2.5 rounded-full bg-galaxy-lavender" style={{ width: bar(mine) }} />
+      <span className="h-2.5 rounded-full bg-accent" style={{ width: bar(mine) }} />
       <span>Livret A</span>
-      <span className="h-2.5 rounded-full bg-stone-500" style={{ width: bar(livret) }} />
+      <span className="h-2.5 rounded-full bg-muted" style={{ width: bar(livret) }} />
     </div>
   );
 }
@@ -40,7 +40,7 @@ export function TrackingFigures({ summary, today = new Date() }: { summary: Trac
     <section className="surface space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <p className="text-[15px] text-stone-300">
+          <p className="text-[15px] text-body">
             {summary.value === null ? 'Total versé' : partial ? 'Comptes renseignés' : 'Valeur aujourd’hui'}
           </p>
           <p className="figure break-words text-[clamp(1.6rem,7vw,2.1rem)] font-semibold leading-tight">{formatEuros(summary.value ?? summary.deposited)}</p>
@@ -48,34 +48,34 @@ export function TrackingFigures({ summary, today = new Date() }: { summary: Trac
         {gain !== null && <p className="figure pb-1 text-lg">{formatGain(gain)}</p>}
       </div>
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-[15px] leading-snug">
-        <dt className="text-stone-400">Total versé</dt>
+        <dt className="text-muted">Total versé</dt>
         <dd className="text-right font-bold tabular-nums">{formatEuros(summary.deposited)}</dd>
         {summary.withdrawn > 0 && (
           <>
-            <dt className="text-stone-400">Total retiré</dt>
+            <dt className="text-muted">Total retiré</dt>
             <dd className="text-right font-bold tabular-nums">{formatEuros(summary.withdrawn)}</dd>
           </>
         )}
         {gain !== null && (
           <>
-            <dt className="text-stone-400">Sur un Livret A</dt>
+            <dt className="text-muted">Sur un Livret A</dt>
             <dd className="text-right font-bold tabular-nums">{formatGain(livretGain)}</dd>
           </>
         )}
       </dl>
       {gain !== null && <Duel mine={gain} livret={livretGain} />}
       {summary.value === null && (
-        <p className="text-[15px] text-stone-300">
+        <p className="text-[15px] text-body">
           Note la valeur affichée par la plateforme au prochain point du mois pour te comparer au Livret A.
         </p>
       )}
       {partial && (
-        <p className="text-[15px] text-stone-300">
+        <p className="text-[15px] text-body">
           Valeur pas encore notée pour {summary.missingValue.map((p) => p.name).join(' et ')} : la comparaison porte sur les autres comptes.
         </p>
       )}
-      {text && <p className="text-[15px] font-bold text-stone-100">{text}</p>}
-      <p className="text-xs leading-snug text-stone-500">
+      {text && <p className="text-[15px] font-bold text-ink">{text}</p>}
+      <p className="text-[13px] leading-snug text-muted">
         Livret A à {String(rateOn(toIso(today))).replace('.', ',')} % net, relevé le {formatDate(LIVRET_A.recordedOn)}, calculé par
         quinzaine.
       </p>

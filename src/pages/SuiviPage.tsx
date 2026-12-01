@@ -26,21 +26,21 @@ type Segment = 'chiffres' | 'comptes' | 'historique';
 function AccountRow({ t }: { t: AccountTracking }) {
   const gain = t.value === null ? null : t.value + t.withdrawn - t.deposited;
   return (
-    <li className="border-b border-stone-800 py-4">
+    <li className="border-b border-line py-4">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-bold">
-          {ENVELOPE_LABELS[t.platform.envelope]} <span className="font-normal text-stone-400">chez {t.platform.name}</span>
+          {ENVELOPE_LABELS[t.platform.envelope]} <span className="font-normal text-muted">chez {t.platform.name}</span>
         </h3>
         <span className="figure shrink-0 text-lg">{formatEuros(t.value ?? t.deposited)}</span>
       </div>
-      <p className="text-[15px] text-stone-400">
+      <p className="text-[15px] text-muted">
         {formatEuros(t.deposited)} versés depuis le {formatDate(t.fundedOn)}
         {t.withdrawn > 0 && `, ${formatEuros(t.withdrawn)} retirés`}
         {gain !== null && `, ${formatGain(gain)} en ${formatMonth(t.valueMonth!)}`}
       </p>
       <p className="mt-2 text-[15px]">
-        <span className="font-bold text-galaxy-lavender">{formatDate(t.milestone.on)}</span>{' '}
-        <span className="text-stone-300">{t.milestone.label}</span>
+        <span className="font-bold text-accent">{formatDate(t.milestone.on)}</span>{' '}
+        <span className="text-body">{t.milestone.label}</span>
       </p>
     </li>
   );
@@ -78,7 +78,7 @@ export function SuiviPage() {
     return (
       <div className="space-y-4">
         <h1>Suivi</h1>
-        <p className="text-stone-300">Tes chiffres apparaissent ici dès ton premier versement.</p>
+        <p className="text-body">Tes chiffres apparaissent ici dès ton premier versement.</p>
         <Link to="/comptes" className="btn-primary">
           Ouvrir mes comptes
         </Link>
@@ -105,7 +105,7 @@ export function SuiviPage() {
         {segment === 'chiffres' && (
           <div className="space-y-3">
             <TrackingFigures summary={summary} />
-            <div className="border-t border-stone-800">
+            <div className="border-t border-line">
               <InfoRow
                 label="Régularité"
                 sub={
@@ -144,7 +144,7 @@ export function SuiviPage() {
         )}
 
         {segment === 'comptes' && (
-          <ul className="border-t border-stone-800">
+          <ul className="border-t border-line">
             {summary.accounts.map((t) => (
               <AccountRow key={t.platform.id} t={t} />
             ))}
@@ -154,9 +154,9 @@ export function SuiviPage() {
         {segment === 'historique' && (
           <div>
             {reviews.length === 0 && withdrawals.length === 0 && (
-              <p className="text-stone-300">Tes bilans et tes retraits s’afficheront ici.</p>
+              <p className="text-body">Tes bilans et tes retraits s’afficheront ici.</p>
             )}
-            <ul className="border-t border-stone-800">
+            <ul className="border-t border-line">
               {[
                 ...reviews.map((r) => ({
                   on: r.doneOn,

@@ -28,7 +28,7 @@ export function ChoiceList<T extends string>({
             />
             <span className={`choice ${selected ? 'choice-selected' : ''}`}>
               <span className="font-medium">{o.label}</span>
-              {o.hint && <span className="mt-0.5 block text-sm text-stone-500">{o.hint}</span>}
+              {o.hint && <span className="mt-0.5 block text-sm text-muted">{o.hint}</span>}
             </span>
           </label>
         );
@@ -80,7 +80,7 @@ export function EuroInput({
 }) {
   return (
     <label className="block space-y-1">
-      <span className="text-[15px] text-stone-300">{label}</span>
+      <span className="text-[15px] text-body">{label}</span>
       <div className="relative">
         <input
           className="input pr-10 text-lg"
@@ -92,7 +92,7 @@ export function EuroInput({
             onChange(digits === '' ? undefined : Number(digits));
           }}
         />
-        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-stone-500">€</span>
+        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted">€</span>
       </div>
     </label>
   );
@@ -100,19 +100,19 @@ export function EuroInput({
 
 export function Notice({ level, children }: { level: 'bloquant' | 'attention' | 'info'; children: ReactNode }) {
   const styles = {
-    bloquant: 'border-red-400/40 bg-red-500/10 text-red-100',
-    attention: 'border-amber-300/40 bg-amber-400/10 text-amber-100',
-    info: 'border-brand-600/50 bg-brand-700/20 text-stone-100',
+    bloquant: 'border-red-200 bg-red-50 text-red-900',
+    attention: 'border-amber-200 bg-amber-50 text-amber-950',
+    info: 'border-accent-line bg-accent-surface text-ink',
   }[level];
   return (
-    <div role={level === 'bloquant' ? 'alert' : 'note'} className={`rounded-xl border p-3 text-sm ${styles}`}>
+    <div role={level === 'bloquant' ? 'alert' : 'note'} className={`notice ${styles}`}>
       {children}
     </div>
   );
 }
 
 export function Loading() {
-  return <p role="status" className="pt-10 text-center text-stone-500">Chargement…</p>;
+  return <p role="status" className="pt-10 text-center text-muted">Chargement…</p>;
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {

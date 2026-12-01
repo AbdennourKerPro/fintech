@@ -88,12 +88,12 @@ export function ProfileSummary({ answers }: { answers: ProfileAnswers }) {
   ];
 
   return (
-    <dl className="divide-y divide-stone-800 border-y border-stone-800">
+    <dl className="divide-y divide-line border-y border-line">
       {rows.map((r) => (
         <div key={r.step} className="flex items-start justify-between gap-3 py-3">
           <div>
-            <dt className="text-[15px] text-stone-400">{r.label}</dt>
-            <dd className="mt-0.5 font-bold text-stone-50">{r.value}</dd>
+            <dt className="text-[15px] text-muted">{r.label}</dt>
+            <dd className="mt-0.5 font-bold text-ink">{r.value}</dd>
           </div>
           <Link
             to={`/profil/questionnaire?etape=${STEPS.indexOf(r.step)}&retour=fiche`}

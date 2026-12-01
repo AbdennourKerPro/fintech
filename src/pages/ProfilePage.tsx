@@ -33,11 +33,11 @@ function ReminderSettings({ initial }: { initial: Settings }) {
 
   return (
     <div className="space-y-4">
-      <label className="row cursor-pointer border-t border-stone-800">
+      <label className="row cursor-pointer border-t border-line">
         <span className="font-bold">E-mail pour le point du mois</span>
         <input
           type="checkbox"
-          className="h-6 w-6 accent-galaxy-lavender"
+          className="h-6 w-6 accent-accent"
           checked={settings.emailEnabled}
           onChange={(e) => void update({ ...settings, emailEnabled: e.target.checked })}
         />
@@ -56,7 +56,7 @@ function ReminderSettings({ initial }: { initial: Settings }) {
           ))}
         </select>
       </label>
-      <p className="text-[15px] text-stone-400">
+      <p className="text-[15px] text-muted">
         {settings.emailEnabled
           ? `Prochain rappel le ${formatDate(nextReminder(settings).toISOString())}, vers 8 h. Choisis un jour qui suit tes prélèvements automatiques. Il signale aussi les bilans et les retraits.`
           : 'Pas d’e-mail : pense à revenir chaque mois.'}
@@ -96,7 +96,7 @@ export function ProfilePage() {
 
   return (
     <div>
-      <h1 className="mb-3">Plan</h1>
+      <h1 className="mb-3">Profil</h1>
       <SectionTabs items={PLAN_TABS} />
       <Segments
         label="Sections du profil"
@@ -111,7 +111,7 @@ export function ProfilePage() {
         {segment === 'reponses' &&
           (!profile ? (
             <div className="space-y-4">
-              <p className="text-stone-300">Une dizaine de questions, environ 10 minutes.</p>
+              <p className="text-body">Une dizaine de questions, environ 10 minutes.</p>
               <Link to="/profil/questionnaire" className="btn-primary">
                 Commencer mon profil
               </Link>
@@ -133,7 +133,7 @@ export function ProfilePage() {
                 </Link>
               )}
               <ProfileSummary answers={profile.answers} />
-              {profile.validatedAt && <p className="text-[15px] text-stone-400">Fiche validée le {formatDate(profile.validatedAt)}.</p>}
+              {profile.validatedAt && <p className="text-[15px] text-muted">Fiche validée le {formatDate(profile.validatedAt)}.</p>}
             </div>
           ))}
 
@@ -142,9 +142,9 @@ export function ProfilePage() {
         {segment === 'compte' && (
           <div className="space-y-6">
             {plans.length === 0 ? (
-              <p className="text-stone-300">Ton premier plan validé s’affichera ici.</p>
+              <p className="text-body">Ton premier plan validé s’affichera ici.</p>
             ) : (
-              <ul className="border-t border-stone-800">
+              <ul className="border-t border-line">
                 {plans.map((p) => (
                   <li key={p.id}>
                     <InfoRow
@@ -157,7 +157,7 @@ export function ProfilePage() {
               </ul>
             )}
             <SignOutButton />
-            <p className="text-xs leading-snug text-stone-500">
+            <p className="text-[13px] leading-snug text-muted">
               Aide personnelle à la décision, pas un conseil en investissement réglementé. Investir en bourse comporte un risque de perte en
               capital.
             </p>

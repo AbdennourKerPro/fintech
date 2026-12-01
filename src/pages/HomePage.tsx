@@ -1,4 +1,5 @@
-import { LinkRow } from '../components/Rows';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { ErrorBox, Loading } from '../components/ui';
 import { accountsToOpen, nextAccount, platformById } from '../domain/accounts';
 import { formatDate, formatEuros, STEPS } from '../domain/profile';
@@ -9,75 +10,69 @@ import { isWithdrawalDue, nextWithdrawalOn, withdrawalSource } from '../domain/w
 import { useRepo } from '../lib/repoContext';
 import { useAsync } from '../lib/useAsync';
 
-const LETTERS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+const MONTH_LABELS = ['JAN', 'FÉV', 'MAR', 'AVR', 'MAI', 'JUN', 'JUL', 'AOÛ', 'SEP', 'OCT', 'NOV', 'DÉC'];
 
-/**
- * L'orbite : les 12 derniers mois en cercle, le mois en cours en haut,
- * le temps tournant dans le sens des aiguilles d'une montre.
- */
-function Orbit({ months, children }: { months: OrbitMonth[]; children: React.ReactNode }) {
-  const c = 160;
-  const r = 128;
-  const at = (i: number, radius: number) => {
-    // i = 11 : mois en cours, en haut. Les plus anciens suivent dans le sens horaire.
-    const angle = ((-90 + ((i + 1) % 12) * 30) * Math.PI) / 180;
-    return { x: c + radius * Math.cos(angle), y: c + radius * Math.sin(angle) };
+function Orbit({ months }: { months: OrbitMonth[] }) {
+  const center = 130;
+  const radius = 92;
+  const at = (index: number, distance: number) => {
+    const angle = ((index + 1) * 30 - 90) * Math.PI / 180;
+    return { x: center + distance * Math.cos(angle), y: center + distance * Math.sin(angle) };
   };
+
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[min(82vw,320px)]">
-      <svg viewBox="0 0 320 320" className="absolute inset-0 h-full w-full" role="img" aria-label="Tes versements des 12 derniers mois">
-        <circle cx={c} cy={c} r={r} fill="none" stroke="#a490c2" strokeOpacity="0.22" strokeWidth="1.5" />
-        <circle cx={c} cy={c} r={r - 22} fill="none" stroke="#a490c2" strokeOpacity="0.08" strokeWidth="1" strokeDasharray="2 6" />
-        {months.map((m, i) => {
-          const p = at(i, r);
-          const l = at(i, r + 20);
-          const monthIndex = Number(m.month.slice(5, 7)) - 1;
-          const current = i === 11;
-          return (
-            <g key={m.month}>
-              <title>{`${m.month.slice(0, 7)} : ${STATE_TEXT[m.state]}`}</title>
-              {m.state === 'fait' && <circle cx={p.x} cy={p.y} r="7" fill="#a490c2" />}
-              {m.state === 'partiel' && (
-                <>
-                  <circle cx={p.x} cy={p.y} r="6.5" fill="#4a4e8f" stroke="#a490c2" strokeWidth="1.5" />
-                </>
-              )}
-              {m.state === 'saute' && <circle cx={p.x} cy={p.y} r="5.5" fill="#1c1329" stroke="#a490c2" strokeWidth="1.5" />}
-              {m.state === 'manque' && <circle cx={p.x} cy={p.y} r="3" fill="#7a6a99" />}
-              {m.state === 'avant' && <circle cx={p.x} cy={p.y} r="2" fill="#4f4270" />}
-              {m.state === 'en_cours' && (
-                <>
-                  <circle
-                    cx={p.x}
-                    cy={p.y}
-                    r="14"
-                    fill="#e6e6fa"
-                    opacity="0.18"
-                    className="origin-center animate-ping [animation-duration:2.4s] [transform-box:fill-box]"
-                  />
-                  <circle cx={p.x} cy={p.y} r="8" fill="#1c1329" stroke="#e6e6fa" strokeWidth="2" />
-                </>
-              )}
-              <text
-                x={l.x}
-                y={l.y}
-                textAnchor="middle"
-                dominantBaseline="central"
-                className="font-display"
-                fontSize="11"
-                fill={current ? '#e6e6fa' : '#7a6a99'}
-                fontWeight={current ? 700 : 400}
-              >
-                {LETTERS[monthIndex]}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-      <div className="absolute inset-[22%] flex flex-col items-center justify-center text-center">{children}</div>
-    </div>
+    <svg viewBox="0 0 260 260" className="mx-auto block w-full max-w-[16rem]" role="img" aria-label={`Tes versements des 12 derniers mois. ${months.map(({ month, state }) => `${month.slice(0, 7)} : ${STATE_TEXT[state]}`).join(". ")}`}>
+      <g fill="none" stroke="#1f6b3a" aria-hidden="true">
+        <circle cx={center} cy={center} r={radius} strokeOpacity=".24" />
+        <circle cx={center} cy={center} r={radius - 20} strokeOpacity=".16" strokeDasharray="2 4" />
+        <circle cx={center} cy={center} r={radius - 40} strokeOpacity=".1" />
+        <path d="M66 130h128M130 66v128" strokeOpacity=".12" />
+      </g>
+      {months.map(({ month, state }, index) => {
+        const point = at(index, radius);
+        const label = at(index, radius + 24);
+        const monthIndex = Number(month.slice(5, 7)) - 1;
+        const current = index === months.length - 1;
+        return (
+          <g key={month}>
+            <title>{`${month.slice(0, 7)} · ${STATE_TEXT[state]}`}</title>
+            {current && <circle cx={point.x} cy={point.y} r="12" fill="#cddfce" />}
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r={STATE_DOT[state].radius}
+              fill={STATE_DOT[state].fill}
+              stroke={STATE_DOT[state].stroke}
+              strokeWidth="1.5"
+            />
+            <text
+              x={label.x}
+              y={label.y}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="11"
+              fill={current ? '#1f6b3a' : '#454a45'}
+              fontWeight={current ? 700 : 500}
+            >
+              {MONTH_LABELS[monthIndex]}
+            </text>
+          </g>
+        );
+      })}
+      <text x={center} y={center - 4} textAnchor="middle" fontSize="22" fontWeight="500" fill="#1f6b3a" aria-hidden="true">12</text>
+      <text x={center} y={center + 14} textAnchor="middle" fontSize="11" fill="#454a45" aria-hidden="true">mois</text>
+    </svg>
   );
 }
+
+const STATE_DOT: Record<OrbitMonth['state'], { radius: number; fill: string; stroke?: string }> = {
+  fait: { radius: 5.5, fill: '#1f6b3a' },
+  partiel: { radius: 5.5, fill: '#81ae8b', stroke: '#1f6b3a' },
+  saute: { radius: 4.5, fill: '#eaf2eb', stroke: '#868e85' },
+  manque: { radius: 3.5, fill: '#868e85' },
+  avant: { radius: 2.5, fill: '#a4b7a5' },
+  en_cours: { radius: 6, fill: '#f6faf3', stroke: '#1f6b3a' },
+};
 
 const STATE_TEXT: Record<OrbitMonth['state'], string> = {
   fait: 'versé',
@@ -95,15 +90,70 @@ interface Todo {
   urgent?: boolean;
 }
 
+const ACTION_ICONS: Record<string, string> = {
+  '/retrait': 'M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4',
+  '/bilan': 'M8 5H5v15h14V5h-3M8 3h8v4H8zM9 11h6m-6 4h6',
+  '/point': 'M5 5h14v15H5zM5 9h14M9 3v4m6-4v4m-6 7 2 2 4-4',
+  '/suivi': 'M4 19h16M5 15l4-4 4 2 6-7',
+};
+
 function TodoList({ items }: { items: Todo[] }) {
   return (
-    <ul className="border-t border-stone-800">
-      {items.map((t) => (
-        <li key={t.to + t.title}>
-          <LinkRow to={t.to} title={t.title} detail={t.detail} urgent={!!t.urgent} />
-        </li>
-      ))}
+    <ul className="space-y-2.5">
+      {items.map((item, index) => {
+        const primary = index === 0 && item.urgent;
+        return (
+          <li key={item.to + item.title}>
+            <Link to={item.to} className={`home-action${primary ? ' home-action-primary' : ''}`}>
+              <span className={`grid size-8 place-items-center rounded-[5px] ${primary ? 'bg-white/15' : item.urgent ? 'bg-accent-surface text-accent' : 'bg-subtle text-muted'}`} aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={ACTION_ICONS[item.to] ?? 'M5 5h14v14H5zM9 12h6m-3-3v6'} />
+                </svg>
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold">{item.title}</span>
+                <span className={`mt-1 block text-sm ${primary ? 'text-white' : 'text-muted'}`}>{item.detail}</span>
+              </span>
+              <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4.5 12h14m-5-5 5 5-5 5" />
+              </svg>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
+  );
+}
+
+function Overview({ today, months, items, children }: { today: Date; months: OrbitMonth[]; items: Todo[]; children: ReactNode }) {
+  return (
+    <div data-enter>
+      <header className="mb-6 sm:mb-8">
+        <p className="mb-2 text-sm font-medium text-accent">{monthTitle(today)} {today.getFullYear()}</p>
+        <h1>Vue d’ensemble</h1>
+      </header>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-7">
+        <section className="surface lg:col-start-2 lg:row-start-1" aria-labelledby="home-actions">
+          <h2 id="home-actions" className="mb-3 text-lg">À faire</h2>
+          <TodoList items={items} />
+        </section>
+        <section className="home-metric lg:col-start-1 lg:row-start-1" aria-labelledby="home-portfolio">
+          <div className="grid items-center gap-1 p-4 min-[440px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4 sm:p-6 lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="min-w-0">
+              <h2 id="home-portfolio" className="mb-4 text-lg">Portefeuille</h2>
+              {children}
+            </div>
+            <Orbit months={months} />
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-accent-line px-4 py-3 text-[13px] text-body sm:px-6">
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-accent" aria-hidden="true" />Versé</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-accent bg-accent-secondary" aria-hidden="true" />Partiel</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-outline" aria-hidden="true" />Sauté</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-accent ring-2 ring-accent-line" aria-hidden="true" />Mois en cours</span>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }
 
@@ -130,14 +180,6 @@ export function HomePage() {
   if (state.error) return <ErrorBox message={state.error} onRetry={state.reload} />;
   const { profile, plan, accounts, checkins, reviews, withdrawals } = state.data!;
 
-  const header = (
-    <header className="mb-2 flex items-baseline justify-between">
-      <h1>{monthTitle(today)}</h1>
-      <span className="font-display text-sm text-stone-500">{today.getFullYear()}</span>
-    </header>
-  );
-
-  // Avant le plan : l'orbite est vide, une seule chose à faire.
   if (!profile || profile.status === 'draft' || !plan) {
     const step = profile ? Math.max(1, Math.min(profile.currentStep, STEPS.length - 2)) : 0;
     const todo: Todo = !profile
@@ -161,13 +203,9 @@ export function HomePage() {
             urgent: true,
           };
     return (
-      <div>
-        {header}
-        <Orbit months={orbitMonths([], [], today)}>
-          <p className="font-display text-lg leading-snug text-stone-50">Ton orbite démarre au premier versement</p>
-        </Orbit>
-        <TodoList items={[todo]} />
-      </div>
+      <Overview today={today} months={orbitMonths([], [], today)} items={[todo]}>
+        <p className="max-w-[26ch] text-body">Ton suivi commence au premier versement.</p>
+      </Overview>
     );
   }
 
@@ -203,8 +241,8 @@ export function HomePage() {
   if (planned.length > 0 && notedNow < planned.length)
     todos.push({
       to: '/point',
-      title: 'Noter tes versements du mois',
-      detail: `${notedNow} sur ${planned.length} noté${notedNow > 1 ? 's' : ''}`,
+      title: 'Noter tes versements',
+      detail: `${notedNow} sur ${planned.length} versement${planned.length > 1 ? 's notés' : ' noté'}`,
       urgent: today.getDate() >= 5,
     });
   const next = nextAccount(accountsToOpen(plan.allocation.pockets, accounts));
@@ -236,24 +274,20 @@ export function HomePage() {
   const gain = hasValue ? summary.value! + summary.withdrawn - summary.deposited : null;
 
   return (
-    <div>
-      {header}
-      <Orbit months={months}>
-        {summary.accounts.length === 0 ? (
-          <p className="font-display text-lg leading-snug text-stone-50">Ton orbite démarre au premier versement</p>
-        ) : (
-          <>
-            <span className="text-[15px] text-stone-400">{hasValue ? 'Tes comptes valent' : 'Tu as versé'}</span>
-            <span className="figure text-[clamp(1.9rem,10vw,2.6rem)] font-semibold leading-none">{formatEuros(amount)}</span>
-            <span className="mt-1.5 text-[15px] text-stone-400">
-              {gain !== null
-                ? `${gain >= 0 ? 'dont' : 'soit'} ${formatEuros(Math.abs(gain))} ${gain >= 0 ? 'de gains' : 'de baisse'}`
-                : `${formatEuros(plan.allocation.monthly)} par mois`}
-            </span>
-          </>
-        )}
-      </Orbit>
-      <TodoList items={todos.slice(0, 3)} />
-    </div>
+    <Overview today={today} months={months} items={todos.slice(0, 3)}>
+      {summary.accounts.length === 0 ? (
+        <p className="max-w-[26ch] text-body">Ton suivi commence au premier versement.</p>
+      ) : (
+        <>
+          <p className="text-sm text-body">{hasValue ? 'Valeur des comptes' : 'Total versé'}</p>
+          <p className="figure my-1 break-words text-[clamp(1.75rem,4vw,2.4rem)] font-medium leading-tight">{formatEuros(amount)}</p>
+          <p className="text-sm text-body">
+            {gain !== null
+              ? `${gain >= 0 ? 'dont' : 'soit'} ${formatEuros(Math.abs(gain))} ${gain >= 0 ? 'de gains' : 'de baisse'}`
+              : `${formatEuros(plan.allocation.monthly)} par mois`}
+          </p>
+        </>
+      )}
+    </Overview>
   );
 }

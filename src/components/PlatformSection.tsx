@@ -30,9 +30,9 @@ function PlatformDetails({ platform, pocket }: { platform: Platform; pocket: Poc
   const check = verificationText(platform, VERIFICATION);
   return (
     <div className="space-y-3">
-      <p className="text-stone-300">{platform.pitch}</p>
-      <div className="flex items-baseline justify-between gap-3 border-y border-stone-800 py-3">
-        <span className="text-[15px] text-stone-300">Frais la première année avec ton plan</span>
+      <p className="text-body">{platform.pitch}</p>
+      <div className="flex items-baseline justify-between gap-3 border-y border-line py-3">
+        <span className="text-[15px] text-body">Frais la première année avec ton plan</span>
         <span className="figure shrink-0 text-xl">{formatCost(cost.total)}</span>
       </div>
       {warnings.map((w) => (
@@ -41,8 +41,8 @@ function PlatformDetails({ platform, pocket }: { platform: Platform; pocket: Poc
         </Notice>
       ))}
       <details className="group text-[15px]">
-        <summary className="cursor-pointer font-bold text-galaxy-lavender">Détail des frais et sources</summary>
-        <div className="mt-3 space-y-2 text-stone-300">
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold text-accent">Détail des frais et sources</summary>
+        <div className="mt-3 space-y-2 text-body">
           <ul className="space-y-1">
             {platform.fees.map((f) => (
               <li key={f}>{f}</li>
@@ -52,7 +52,7 @@ function PlatformDetails({ platform, pocket }: { platform: Platform; pocket: Poc
           {platform.caveats.map((c) => (
             <p key={c}>{c}</p>
           ))}
-          <p className={check.level === 'attention' ? 'font-bold text-amber-200' : 'text-stone-400'}>
+          <p className={check.level === 'attention' ? 'font-bold text-amber-900' : 'text-muted'}>
             {check.text} Source : {platform.source}.
           </p>
           <a href={platform.officialUrl} target="_blank" rel="noreferrer" className="btn-link">
@@ -71,15 +71,15 @@ function PocketPlatforms({ pocket }: { pocket: Pocket }) {
   const platform = [best, ...others].find((p) => p.id === shown) ?? best;
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {[best, ...others].map((p) => (
           <button
             key={p.id}
             type="button"
             aria-pressed={p.id === shown}
             onClick={() => setShown(p.id)}
-            className={`rounded-full px-3 py-1 text-[15px] font-bold ${
-              p.id === shown ? 'bg-brand-700 text-stone-50' : 'text-stone-400 ring-1 ring-inset ring-stone-700'
+            className={`min-h-11 rounded-[var(--radius-control)] px-3 py-1 text-[15px] font-semibold transition-colors hover:bg-accent-surface ${
+              p.id === shown ? 'bg-accent-surface text-accent ring-1 ring-inset ring-accent' : 'text-body ring-1 ring-inset ring-outline'
             }`}
           >
             {p.name}
@@ -92,7 +92,7 @@ function PocketPlatforms({ pocket }: { pocket: Pocket }) {
           Avec {pocket.monthly} € par mois sur cette poche, {best.name} convient mieux : son versement programmé démarre plus bas.
         </Notice>
       )}
-      {platform.id !== best.id && <p className="text-[15px] text-stone-400">Alternative, si {best.name} ne te convient pas.</p>}
+      {platform.id !== best.id && <p className="text-[15px] text-muted">Alternative, si {best.name} ne te convient pas.</p>}
       <PlatformDetails platform={platform} pocket={pocket} />
     </div>
   );
@@ -103,18 +103,18 @@ export function PlatformSection({ pockets }: { pockets: Pocket[] }) {
   const [envelope, setEnvelope] = useState(pockets[pockets.length - 1]?.envelope);
   const pocket = pockets.find((p) => p.envelope === envelope) ?? pockets[0];
   return (
-    <section className="space-y-4">
-      <p className="text-stone-300">Seulement des plateformes sans frais fixes.</p>
+    <section className="surface space-y-4">
+      <p className="text-body">Seulement des plateformes sans frais fixes.</p>
       {pockets.length > 1 && (
-        <div className="flex gap-6 border-b border-stone-800">
+        <div className="flex gap-6 border-b border-line">
           {pockets.map((p) => (
             <button
               key={p.id}
               type="button"
               aria-pressed={p.envelope === envelope}
               onClick={() => setEnvelope(p.envelope)}
-              className={`-mb-px border-b-2 pb-2 font-display text-[15px] ${
-                p.envelope === envelope ? 'border-galaxy-lavender text-stone-50' : 'border-transparent text-stone-500'
+              className={`-mb-px min-h-11 border-b-2 pb-2 font-display text-[15px] ${
+                p.envelope === envelope ? 'border-accent text-ink' : 'border-transparent text-muted'
               }`}
             >
               {ENVELOPE_LABELS[p.envelope]}
