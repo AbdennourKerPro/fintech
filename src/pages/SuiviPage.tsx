@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Segments } from '../components/AppShell';
+import { InfoRow, LinkRow } from '../components/Rows';
 import { TrackingFigures, formatGain } from '../components/TrackingFigures';
-import { ErrorBox, Loading, Notice } from '../components/ui';
+import { ErrorBox, Loading } from '../components/ui';
 import { ENVELOPE_LABELS } from '../domain/allocation';
 import { formatMonth } from '../domain/checkin';
 import { formatDate, formatEuros } from '../domain/profile';
@@ -18,36 +21,34 @@ export function regularityText(done: number, due: number): string {
   return `${base} Si un mois n’a pas été noté, tu peux le rattraper dans le point du mois ; sinon, reprends simplement le mois prochain.`;
 }
 
-function AccountCard({ t }: { t: AccountTracking }) {
+type Segment = 'chiffres' | 'comptes' | 'historique';
+
+function AccountRow({ t }: { t: AccountTracking }) {
   const gain = t.value === null ? null : t.value + t.withdrawn - t.deposited;
   return (
-    <div className="card space-y-2">
+    <li className="border-b border-stone-800 py-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-semibold">
-          {ENVELOPE_LABELS[t.platform.envelope]} chez {t.platform.name}
+        <h3 className="font-bold">
+          {ENVELOPE_LABELS[t.platform.envelope]} <span className="font-normal text-stone-400">chez {t.platform.name}</span>
         </h3>
-        <span className="shrink-0 text-xs text-stone-500">depuis le {formatDate(t.fundedOn)}</span>
+        <span className="figure shrink-0 text-lg">{formatEuros(t.value ?? t.deposited)}</span>
       </div>
-      <p className="text-sm">
-        {formatEuros(t.deposited)} versés
+      <p className="text-[15px] text-stone-400">
+        {formatEuros(t.deposited)} versés depuis le {formatDate(t.fundedOn)}
         {t.withdrawn > 0 && `, ${formatEuros(t.withdrawn)} retirés`}
-        {t.value !== null && (
-          <>
-            {' '}
-            · valeur {formatEuros(t.value)} en {formatMonth(t.valueMonth!)} ({formatGain(gain!)})
-          </>
-        )}
-        . Sur un Livret A : {formatEuros(t.livretA)}.
+        {gain !== null && `, ${formatGain(gain)} en ${formatMonth(t.valueMonth!)}`}
       </p>
-      <p className="text-sm text-stone-600 dark:text-stone-400">
-        <strong>{formatDate(t.milestone.on)}</strong> : {t.milestone.label}
+      <p className="mt-2 text-[15px]">
+        <span className="font-bold text-galaxy-lavender">{formatDate(t.milestone.on)}</span>{' '}
+        <span className="text-stone-300">{t.milestone.label}</span>
       </p>
-    </div>
+    </li>
   );
 }
 
 export function SuiviPage() {
   const repo = useRepo();
+  const [segment, setSegment] = useState<Segment>('chiffres');
   const state = useAsync(
     async () => ({
       accounts: await repo.listAccounts(),
@@ -75,11 +76,11 @@ export function SuiviPage() {
 
   if (!start || summary.accounts.length === 0) {
     return (
-      <div className="card mt-4 space-y-3">
-        <h1 className="text-xl font-semibold">Mon suivi</h1>
-        <p>Le suivi commence une fois un premier compte ouvert et alimenté.</p>
+      <div className="space-y-4">
+        <h1>Suivi</h1>
+        <p className="text-stone-300">Tes chiffres apparaissent ici dès ton premier versement.</p>
         <Link to="/comptes" className="btn-primary">
-          Mes comptes
+          Ouvrir mes comptes
         </Link>
       </div>
     );
@@ -89,80 +90,101 @@ export function SuiviPage() {
   const due = isReviewDue(start, lastReview);
 
   return (
-    <div className="space-y-6 pt-2">
-      <section className="space-y-1">
-        <h1 className="text-2xl font-semibold">Mon suivi</h1>
-        <p className="text-stone-600 dark:text-stone-400">Chiffres tirés de tes points du mois. Pas de cours en direct, exprès.</p>
-      </section>
+    <div>
+      <h1 className="mb-4">Suivi</h1>
+      <Segments
+        label="Sections du suivi"
+        value={segment}
+        onChange={setSegment}
+        options={[
+          { value: 'chiffres', label: 'Chiffres' },
+          { value: 'comptes', label: 'Comptes' },
+          { value: 'historique', label: 'Historique' },
+        ]}
+      />
 
-      {due ? (
-        <div className="card space-y-3">
-          <h2 className="font-semibold">C’est l’heure de ton bilan</h2>
-          <p className="text-sm text-stone-600 dark:text-stone-400">
-            10 minutes pour voir où tu en es et vérifier que le plan te va toujours.
-          </p>
-          <Link to="/bilan" className="btn-primary">
-            Faire mon bilan
-          </Link>
+      {segment === 'chiffres' && (
+        <div className="space-y-3">
+          <TrackingFigures summary={summary} />
+          <div className="border-t border-stone-800">
+            <InfoRow
+              label="Régularité"
+              sub={
+                summary.monthsDone >= summary.monthsDue
+                  ? 'Versements notés chaque mois'
+                  : summary.monthsDone >= summary.monthsDue * 0.8
+                    ? 'La régularité compte plus que le montant'
+                    : 'Un mois oublié se rattrape au point du mois'
+              }
+              value={
+                <span className="figure text-lg">
+                  {summary.monthsDone}/{summary.monthsDue}
+                </span>
+              }
+            />
+            <LinkRow
+              to="/bilan"
+              title={due ? 'C’est l’heure de ton bilan' : 'Prochain bilan'}
+              detail={
+                due
+                  ? '10 minutes pour vérifier que le plan te va'
+                  : `Le ${formatDate(nextReviewOn(start, lastReview))}, ou maintenant si tu veux`
+              }
+              urgent={due}
+            />
+            {nextOut && (
+              <LinkRow
+                to="/retrait"
+                title={isWithdrawalDue(nextOut) ? 'C’est le moment de ton retrait' : 'Prochain retrait'}
+                detail={`Échéance du ${formatDate(nextOut)}`}
+                urgent={isWithdrawalDue(nextOut)}
+              />
+            )}
+          </div>
         </div>
-      ) : (
-        <p className="text-sm text-stone-600 dark:text-stone-400">
-          Prochain bilan le {formatDate(nextReviewOn(start, lastReview))}.{' '}
-          <Link to="/bilan" className="btn-link">
-            Le faire maintenant
-          </Link>
-        </p>
       )}
 
-      <TrackingFigures summary={summary} />
-
-      {nextOut && (
-        <section className="card space-y-2">
-          <h2 className="font-semibold">{isWithdrawalDue(nextOut) ? 'C’est le moment de ton retrait' : 'Ton prochain retrait'}</h2>
-          <p className="text-sm text-stone-600 dark:text-stone-400">
-            {isWithdrawalDue(nextOut)
-              ? `Échéance du ${formatDate(nextOut)} : on calcule ensemble les gains à retirer et l’impôt.`
-              : `Prévu le ${formatDate(nextOut)}. Tu peux déjà voir ce que ça donnerait aujourd’hui.`}
-          </p>
-          <Link to="/retrait" className={isWithdrawalDue(nextOut) ? 'btn-primary' : 'btn-secondary'}>
-            {isWithdrawalDue(nextOut) ? 'Préparer mon retrait' : 'Voir mon retrait'}
-          </Link>
-        </section>
+      {segment === 'comptes' && (
+        <ul className="border-t border-stone-800">
+          {summary.accounts.map((t) => (
+            <AccountRow key={t.platform.id} t={t} />
+          ))}
+        </ul>
       )}
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Régularité</h2>
-        <Notice level={summary.monthsDone >= summary.monthsDue * 0.8 ? 'info' : 'attention'}>
-          {regularityText(summary.monthsDone, summary.monthsDue)}
-        </Notice>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Tes comptes</h2>
-        {summary.accounts.map((t) => (
-          <AccountCard key={t.platform.id} t={t} />
-        ))}
-      </section>
-
-      {reviews.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Tes bilans</h2>
-          <ul className="card space-y-2 text-sm">
-            {reviews.map((r) => (
-              <li key={r.id ?? r.doneOn}>
-                <strong>{formatDate(r.doneOn)}</strong> : {formatEuros(r.snapshot.deposited)} versés
-                {r.snapshot.value !== null && `, valeur ${formatEuros(r.snapshot.value)}`}
-                {r.situationChanged && ', situation modifiée'}
-                {r.note && <span className="block text-stone-600 dark:text-stone-400">« {r.note} »</span>}
-              </li>
-            ))}
+      {segment === 'historique' && (
+        <div>
+          {reviews.length === 0 && withdrawals.length === 0 && (
+            <p className="text-stone-300">Tes bilans et tes retraits s’afficheront ici.</p>
+          )}
+          <ul className="border-t border-stone-800">
+            {[
+              ...reviews.map((r) => ({
+                on: r.doneOn,
+                label: 'Bilan',
+                sub: [r.situationChanged ? 'situation modifiée' : null, r.note ? `« ${r.note} »` : null].filter(Boolean).join(', '),
+                value: formatEuros(r.snapshot.value ?? r.snapshot.deposited),
+              })),
+              ...withdrawals.map((w) => ({
+                on: w.doneOn,
+                label: 'Retrait',
+                sub: `${platformById(w.platformId)?.name ?? ''}`,
+                value: `− ${formatEuros(w.amount)}`,
+              })),
+            ]
+              .sort((a, b) => b.on.localeCompare(a.on))
+              .map((e) => (
+                <li key={e.label + e.on}>
+                  <InfoRow
+                    label={`${e.label} du ${formatDate(e.on)}`}
+                    sub={e.sub || undefined}
+                    value={<span className="figure">{e.value}</span>}
+                  />
+                </li>
+              ))}
           </ul>
-        </section>
+        </div>
       )}
-
-      <Link to="/point" className="btn-secondary">
-        Faire mon point du mois
-      </Link>
     </div>
   );
 }

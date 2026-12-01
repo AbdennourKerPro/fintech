@@ -39,7 +39,10 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Helvetica Neue"', 'FreeSans', 'Helvetica', 'Arial', 'system-ui', 'sans-serif'],
+        // Texte : conçue pour qu'aucun chiffre ne se confonde avec un autre.
+        sans: ['"Atkinson Hyperlegible"', 'system-ui', 'sans-serif'],
+        // Titres et montants : large et géométrique, la voix « galaxie » de l'app.
+        display: ['"Unbounded Variable"', '"Atkinson Hyperlegible"', 'sans-serif'],
       },
     },
   },

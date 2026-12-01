@@ -25,7 +25,7 @@ export function ChoiceList<T extends string>({
             className={`choice ${selected ? 'choice-selected' : ''}`}
           >
             <span className="font-medium">{o.label}</span>
-            {o.hint && <span className="mt-0.5 block text-sm text-stone-500 dark:text-stone-400">{o.hint}</span>}
+            {o.hint && <span className="mt-0.5 block text-sm text-stone-500">{o.hint}</span>}
           </button>
         );
       })}
@@ -76,7 +76,7 @@ export function EuroInput({
 }) {
   return (
     <label className="block space-y-1">
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-[15px] text-stone-300">{label}</span>
       <div className="relative">
         <input
           className="input pr-10 text-lg"

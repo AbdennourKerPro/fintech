@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { AuthProvider } from './lib/auth';
 import { supabase } from './lib/supabase';
+import '@fontsource-variable/unbounded';
+import '@fontsource/atkinson-hyperlegible/latin-400.css';
+import '@fontsource/atkinson-hyperlegible/latin-700.css';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(

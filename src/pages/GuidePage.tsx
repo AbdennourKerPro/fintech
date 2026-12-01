@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { StepFooter, StepNav } from '../components/AppShell';
+import { BackLink } from '../components/Rows';
 import { ErrorBox, EuroInput, Loading, Notice } from '../components/ui';
 import {
   type AccountRecord,
@@ -50,19 +52,11 @@ function Checklist({
         return (
           <li key={s.id}>
             <label className="flex items-start gap-3">
-              <input
-                type="checkbox"
-                className="mt-1 h-5 w-5 shrink-0 accent-brand-700"
-                checked={checked}
-                disabled={disabled}
-                onChange={() => onToggle(s.id)}
-              />
+              <input type="checkbox" className="check mt-0.5" checked={checked} disabled={disabled} onChange={() => onToggle(s.id)} />
               <span className="space-y-1">
-                <span className={`block font-medium ${checked ? 'text-stone-500 line-through' : ''}`}>{fill(s.title)}</span>
-                {s.detail && <span className="block text-sm text-stone-600 dark:text-stone-400">{fill(s.detail)}</span>}
-                {s.warning && (
-                  <span className="block text-sm font-medium text-amber-700 dark:text-amber-300">⚠ {fill(s.warning)}</span>
-                )}
+                <span className={`block font-bold ${checked ? 'text-stone-500 line-through' : 'text-stone-50'}`}>{fill(s.title)}</span>
+                {s.detail && <span className="block text-[15px] text-stone-400">{fill(s.detail)}</span>}
+                {s.warning && <span className="block text-[15px] text-amber-300">⚠ {fill(s.warning)}</span>}
               </span>
             </label>
           </li>
@@ -76,12 +70,19 @@ export function GuidePage() {
   const { platformId = '' } = useParams();
   const repo = useRepo();
   const platform = platformById(platformId);
-  const state = useAsync(async () => ({ plan: await repo.getLatestPlan(), accounts: await repo.listAccounts() }), [repo]);
+  const state = useAsync(
+    async () => ({
+      plan: await repo.getLatestPlan(),
+      accounts: await repo.listAccounts(),
+    }),
+    [repo],
+  );
   const [account, setAccount] = useState<AccountRecord | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [date, setDate] = useState(today());
   const [amount, setAmount] = useState<number | undefined>(undefined);
+  const [step, setStep] = useState<number | null>(null);
 
   useEffect(() => {
     if (state.data && platform) {
@@ -91,7 +92,8 @@ export function GuidePage() {
 
   if (!platform) {
     return (
-      <div className="card mt-4 space-y-3">
+      <div className="space-y-4">
+        <BackLink to="/comptes" label="Comptes" />
         <p>Ce guide n'existe pas.</p>
         <Link to="/comptes" className="btn-link">
           Retour à mes comptes
@@ -127,131 +129,154 @@ export function GuidePage() {
     }
   }
 
+  const plain = (t: string) => t.replace(/^\d+\.\s*/, '');
+  const after = account.status === 'alimente' ? guide.afterSections : [];
+  const titles = ['Les documents', ...guide.sections.map((x) => plain(x.title)), 'Où en es-tu ?', ...after.map((x) => plain(x.title))];
+  const statusIndex = guide.sections.length + 1;
+  const current = Math.min(step ?? initialStep(), titles.length - 1);
+  function initialStep() {
+    if (account!.status === 'alimente' && after.length > 0) return statusIndex + 1;
+    if (!fillingIn) return statusIndex;
+    const lists = [guide.documents, ...guide.sections.map((x) => x.steps)];
+    const open = lists.findIndex((l) => l.some((x) => !account!.doneSteps.includes(x.id)));
+    return open === -1 ? statusIndex : open;
+  }
+  const go = (i: number) => {
+    setStep(i);
+    window.scrollTo(0, 0);
+  };
+  const toggle = (id: string) => void save(toggleStep(account, id));
+
   return (
-    <div className="space-y-6 pt-2">
-      <section className="space-y-2">
-        <Link to="/comptes" className="btn-link">
-          ← Mes comptes
-        </Link>
-        <div className="flex items-baseline justify-between gap-3">
-          <h1 className="text-2xl font-semibold">
-            {ENVELOPE_LABELS[platform.envelope]} chez {platform.name}
-          </h1>
-          <StatusBadge status={account.status} />
+    <div>
+      <BackLink to="/comptes" label="Comptes" />
+      <div className="flex items-baseline justify-between gap-3">
+        <h1>{platform.name}</h1>
+        <StatusBadge status={account.status} />
+      </div>
+      <p className="mb-4 text-stone-400">
+        {ENVELOPE_LABELS[platform.envelope]}, {guide.duration} pour le dossier
+      </p>
+
+      <StepNav label={`Étapes chez ${platform.name}`} steps={titles} current={current} onChange={go} />
+
+      {error && (
+        <div className="mb-4">
+          <Notice level="bloquant">{error}</Notice>
         </div>
-        <p className="text-stone-600 dark:text-stone-400">
-          {guide.where} Compte {guide.duration} pour remplir le dossier. {guide.validationDelay}
-        </p>
-        <a href={guide.startUrl} target="_blank" rel="noreferrer" className="btn-primary">
-          Ouvrir {platform.name}
-        </a>
-      </section>
-
-      {error && <Notice level="bloquant">{error}</Notice>}
-
-      <section className="card space-y-3">
-        <h2 className="font-semibold">Prépare ces documents</h2>
-        <Checklist steps={guide.documents} done={account.doneSteps} disabled={saving} onToggle={(id) => void save(toggleStep(account, id))} />
-      </section>
-
-      {guide.sections.map((section) => (
-        <section key={section.title} className="card space-y-3">
-          <h2 className="font-semibold">{section.title}</h2>
-          <Checklist steps={section.steps} done={account.doneSteps} disabled={saving} onToggle={(id) => void save(toggleStep(account, id))} />
-        </section>
-      ))}
-
-      <section className="card space-y-3">
-        <h2 className="font-semibold">Où en es-tu ?</h2>
-
-        {fillingIn && (
-          <>
-            <p className="text-sm">Quand tu as validé ton dossier sur {platform.name}, dis-le ici : on suivra le délai de validation.</p>
-            <button type="button" className="btn-primary" disabled={saving} onClick={() => void save(markSubmitted(account))}>
-              J'ai envoyé mon dossier
-            </button>
-          </>
-        )}
-
-        {account.status === 'en_attente' && (
-          <>
-            <p className="text-sm">
-              Dossier envoyé {account.submittedAt ? `le ${formatDate(account.submittedAt)}` : ''}. {guide.validationDelay}
-            </p>
-            {waiting !== null && waiting > guide.validationDays && (
-              <Notice level="attention">
-                Sans nouvelle depuis {waiting} jours. {guide.ifLate}
-              </Notice>
-            )}
-            <label className="block space-y-1">
-              <span className="text-sm">Date de l'e-mail de confirmation</span>
-              <input type="date" className="input" value={date} max={today()} onChange={(e) => setDate(e.target.value)} />
-            </label>
-            <button type="button" className="btn-primary" disabled={saving || !date} onClick={() => void save(markOpened(account, date))}>
-              Mon compte est validé
-            </button>
-          </>
-        )}
-
-        {account.status === 'ouvert' && (
-          <>
-            <p className="text-sm">
-              Premier versement conseillé : <strong>{formatEuros(advice)}</strong>. {guide.firstDeposit}
-            </p>
-            <EuroInput label="Montant versé" value={amount} onChange={setAmount} placeholder={String(advice)} />
-            <label className="block space-y-1">
-              <span className="text-sm">Date du versement</span>
-              <input type="date" className="input" value={date} max={today()} onChange={(e) => setDate(e.target.value)} />
-            </label>
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={saving || !amount || amount <= 0 || !date}
-              onClick={() => void save(markFunded(account, date, amount!))}
-            >
-              Premier versement fait
-            </button>
-          </>
-        )}
-
-        {account.status === 'alimente' && account.fundedOn && (
-          <Notice level="info">
-            Premier versement de {formatEuros(account.firstDeposit ?? 0)} le {formatDate(account.fundedOn)}.
-            {platform.envelope === 'pea' && ` Ton PEA aura 5 ans le ${formatDate(addYears(account.fundedOn, 5))}.`}
-            {' '}Il reste ton premier achat et les versements automatiques, juste en dessous.
-          </Notice>
-        )}
-
-        {account.status !== 'a_ouvrir' && account.status !== 'en_cours' && (
-          <button type="button" className="btn-link" disabled={saving} onClick={() => void save(stepBack(account))}>
-            Annuler la dernière étape
-          </button>
-        )}
-      </section>
-
-      {account.status === 'alimente' &&
-        guide.afterSections.map((section) => (
-          <section key={section.title} className="card space-y-3">
-            <h2 className="font-semibold">{section.title}</h2>
-            <Checklist
-              steps={section.steps}
-              done={account.doneSteps}
-              disabled={saving}
-              vars={vars}
-              onToggle={(id) => void save(toggleStep(account, id))}
-            />
-          </section>
-        ))}
-
-      {account.status === 'alimente' && (
-        <Link to="/point" className="btn-secondary">
-          Aller au point du mois
-        </Link>
       )}
 
-      <p className="text-xs text-stone-500">
-        Guide rédigé le {formatDate(guide.writtenOn)} à partir des informations publiques de {platform.name}. Les écrans
-        peuvent avoir changé depuis : en cas de doute, suis ce que la plateforme affiche. Sources :{' '}
+      {current === 0 && <Checklist steps={guide.documents} done={account.doneSteps} disabled={saving} onToggle={toggle} />}
+
+      {current > 0 && current < statusIndex && (
+        <div className="space-y-5">
+          {current === 1 && <p className="text-[15px] text-stone-300">{guide.where}</p>}
+          <Checklist steps={guide.sections[current - 1].steps} done={account.doneSteps} disabled={saving} onToggle={toggle} />
+          {fillingIn && (
+            <a href={guide.startUrl} target="_blank" rel="noreferrer" className="btn-secondary">
+              Ouvrir {platform.name}
+            </a>
+          )}
+        </div>
+      )}
+
+      {current === statusIndex && (
+        <div className="space-y-4">
+          {fillingIn && (
+            <>
+              <p className="text-[15px] text-stone-300">
+                Quand tu as validé ton dossier sur {platform.name}, dis-le ici : on suivra le délai de validation. {guide.validationDelay}
+              </p>
+              <button type="button" className="btn-primary" disabled={saving} onClick={() => void save(markSubmitted(account))}>
+                J'ai envoyé mon dossier
+              </button>
+            </>
+          )}
+
+          {account.status === 'en_attente' && (
+            <>
+              <p className="text-[15px] text-stone-300">
+                Dossier envoyé {account.submittedAt ? `le ${formatDate(account.submittedAt)}` : ''}. {guide.validationDelay}
+              </p>
+              {waiting !== null && waiting > guide.validationDays && (
+                <Notice level="attention">
+                  Sans nouvelle depuis {waiting} jours. {guide.ifLate}
+                </Notice>
+              )}
+              <label className="block space-y-1">
+                <span className="text-[15px] text-stone-300">Date de l'e-mail de confirmation</span>
+                <input type="date" className="input" value={date} max={today()} onChange={(e) => setDate(e.target.value)} />
+              </label>
+              <button type="button" className="btn-primary" disabled={saving || !date} onClick={() => void save(markOpened(account, date))}>
+                Mon compte est validé
+              </button>
+            </>
+          )}
+
+          {account.status === 'ouvert' && (
+            <>
+              <p className="text-[15px] text-stone-300">
+                Premier versement conseillé : <strong className="text-stone-50">{formatEuros(advice)}</strong>. {guide.firstDeposit}
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <EuroInput label="Montant versé" value={amount} onChange={setAmount} placeholder={String(advice)} />
+                <label className="block space-y-1">
+                  <span className="text-[15px] text-stone-300">Date du versement</span>
+                  <input type="date" className="input" value={date} max={today()} onChange={(e) => setDate(e.target.value)} />
+                </label>
+              </div>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={saving || !amount || amount <= 0 || !date}
+                onClick={() => void save(markFunded(account, date, amount!))}
+              >
+                Premier versement fait
+              </button>
+            </>
+          )}
+
+          {account.status === 'alimente' && account.fundedOn && (
+            <Notice level="info">
+              Premier versement de {formatEuros(account.firstDeposit ?? 0)} le {formatDate(account.fundedOn)}.
+              {platform.envelope === 'pea' && ` Ton PEA aura 5 ans le ${formatDate(addYears(account.fundedOn, 5))}.`}
+              {after.length > 0 && ' Il reste ton premier achat et les versements automatiques, aux étapes suivantes.'}
+            </Notice>
+          )}
+
+          {account.status !== 'a_ouvrir' && account.status !== 'en_cours' && (
+            <button type="button" className="btn-link" disabled={saving} onClick={() => void save(stepBack(account))}>
+              Annuler la dernière étape
+            </button>
+          )}
+        </div>
+      )}
+
+      {current > statusIndex && (
+        <div className="space-y-5">
+          <Checklist
+            steps={after[current - statusIndex - 1].steps}
+            done={account.doneSteps}
+            disabled={saving}
+            vars={vars}
+            onToggle={toggle}
+          />
+          {current === titles.length - 1 && (
+            <Link to="/point" className="btn-primary">
+              Aller au point du mois
+            </Link>
+          )}
+        </div>
+      )}
+
+      <StepFooter
+        onBack={current > 0 ? () => go(current - 1) : undefined}
+        onNext={current < titles.length - 1 ? () => go(current + 1) : undefined}
+      />
+
+      <p className="mt-6 text-xs text-stone-500">
+        Guide rédigé le {formatDate(guide.writtenOn)} à partir des informations publiques de {platform.name}. Les écrans peuvent avoir
+        changé depuis : en cas de doute, suis ce que la plateforme affiche. Sources :{' '}
         {guide.sources.map((s, i) => (
           <span key={s}>
             {i > 0 && ', '}

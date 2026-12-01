@@ -37,28 +37,26 @@ export function LoginPage() {
   }
 
   return (
-    <div className="card mt-6 space-y-5">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Connexion</h1>
-        <p className="text-sm text-stone-600 dark:text-stone-400">
-          {step === 'email'
-            ? "Pas de mot de passe : on t'envoie un code par e-mail."
-            : `Saisis le code reçu sur ${email}.`}
+    <div className="flex min-h-[78vh] flex-col justify-center space-y-6">
+      <div className="space-y-3">
+        <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden>
+          <circle cx="32" cy="32" r="24" fill="none" stroke="#a490c2" strokeOpacity="0.5" strokeWidth="1.5" />
+          <circle cx="32" cy="8" r="5" fill="#e6e6fa" />
+          <circle cx="53" cy="44" r="3" fill="#a490c2" />
+          <circle cx="13" cy="46" r="2" fill="#7a6a99" />
+        </svg>
+        <p className="font-display text-[2.6rem] font-semibold leading-none text-stone-50">Fin</p>
+        <h1 className="text-stone-300">Connexion</h1>
+        <p className="text-[15px] text-stone-400">
+          {step === 'email' ? "Pas de mot de passe : on t'envoie un code par e-mail." : `Saisis le code reçu sur ${email}.`}
         </p>
       </div>
 
       {step === 'email' ? (
         <form onSubmit={onSendCode} className="space-y-4">
           <label className="block space-y-1">
-            <span className="text-sm font-medium">Adresse e-mail</span>
-            <input
-              className="input"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+            <span className="text-[15px] text-stone-300">Adresse e-mail</span>
+            <input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <button type="submit" className="btn-primary" disabled={busy || !email}>
             {busy ? 'Envoi…' : 'Recevoir un code'}
@@ -67,7 +65,7 @@ export function LoginPage() {
       ) : (
         <form onSubmit={onVerify} className="space-y-4">
           <label className="block space-y-1">
-            <span className="text-sm font-medium">Code reçu par e-mail</span>
+            <span className="text-[15px] text-stone-300">Code reçu par e-mail</span>
             <input
               className="input tracking-[0.3em]"
               inputMode="numeric"
@@ -97,7 +95,7 @@ export function LoginPage() {
       )}
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <p role="alert" className="rounded-xl bg-red-950 p-3 text-sm text-red-200">
           {error}
         </p>
       )}

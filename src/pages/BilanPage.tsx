@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { StepFooter, StepNav } from '../components/AppShell';
+import { BackLink, InfoRow } from '../components/Rows';
 import { TrackingFigures } from '../components/TrackingFigures';
 import { ChoiceList, ErrorBox, Loading, Notice } from '../components/ui';
 import verification from '../data/fee-verification.json';
@@ -27,7 +29,11 @@ export function feeCheckText(platform: Platform, file: VerificationFile = VERIFI
   const result = platform.autoCheck ? file.results[platform.id] : undefined;
   if (result && file.checkedAt) {
     const when = formatDate(file.checkedAt);
-    if (result.status === 'ok') return { level: 'info', text: `${platform.name} : tarifs vérifiés sur la page officielle le ${when}, rien n’a changé.` };
+    if (result.status === 'ok')
+      return {
+        level: 'info',
+        text: `${platform.name} : tarifs vérifiés sur la page officielle le ${when}, rien n’a changé.`,
+      };
     if (result.status === 'changed') {
       return {
         level: 'attention',
@@ -42,6 +48,8 @@ export function feeCheckText(platform: Platform, file: VerificationFile = VERIFI
 }
 
 type Situation = 'pareil' | 'change';
+
+const BILAN_STEPS = ['Où tu en es', 'Ta répartition', 'Les tarifs', 'Et toi'];
 
 const SITUATION_OPTIONS: { value: Situation; label: string; hint?: string }[] = [
   { value: 'pareil', label: 'Rien n’a changé' },
@@ -69,6 +77,7 @@ export function BilanPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<ReviewRecord | null>(null);
+  const [step, setStep] = useState(0);
 
   if (state.loading) return <Loading />;
   if (state.error) return <ErrorBox message={state.error} onRetry={state.reload} />;
@@ -78,8 +87,9 @@ export function BilanPage() {
 
   if (!plan || !start || summary.accounts.length === 0) {
     return (
-      <div className="card mt-4 space-y-3">
-        <h1 className="text-xl font-semibold">Bilan</h1>
+      <div className="space-y-4">
+        <BackLink to="/point" label="Ce mois" />
+        <h1>Bilan</h1>
         <p>Le premier bilan a lieu 6 mois après ton premier versement.</p>
         <Link to="/" className="btn-primary">
           Retour à l’accueil
@@ -92,8 +102,8 @@ export function BilanPage() {
 
   if (saved) {
     return (
-      <div className="card mt-4 space-y-3">
-        <h1 className="text-xl font-semibold">Bilan enregistré</h1>
+      <div className="space-y-4">
+        <h1>Bilan enregistré</h1>
         <p>Prochain bilan le {formatDate(nextReviewOn(start, saved.doneOn))}. Le rappel du mois te le signalera.</p>
         {saved.situationChanged ? (
           <>
@@ -121,7 +131,11 @@ export function BilanPage() {
       doneOn: toIso(new Date()),
       situationChanged: situation === 'change',
       note: note.trim() || null,
-      snapshot: { deposited: summary.deposited, value: summary.value, livretA: summary.livretAWithValue },
+      snapshot: {
+        deposited: summary.deposited,
+        value: summary.value,
+        livretA: summary.livretAWithValue,
+      },
     };
     setSaving(true);
     setError(null);
@@ -136,62 +150,68 @@ export function BilanPage() {
     }
   }
 
+  const intro = lastReview
+    ? `${formatEuros(since)} versés depuis ton bilan du ${formatDate(lastReview)}.`
+    : `${formatEuros(since)} versés depuis ton premier versement du ${formatDate(start)}.`;
+  const go = (i: number) => {
+    setStep(i);
+    window.scrollTo(0, 0);
+  };
+
   return (
-    <div className="space-y-6 pt-2">
-      <section className="space-y-1">
-        <h1 className="text-2xl font-semibold">Ton bilan</h1>
-        <p className="text-stone-600 dark:text-stone-400">
-          {lastReview
-            ? `${formatEuros(since)} versés depuis ton dernier bilan du ${formatDate(lastReview)}.`
-            : `${formatEuros(since)} versés depuis ton premier versement du ${formatDate(start)}.`}
-        </p>
-      </section>
+    <div>
+      <BackLink to="/point" label="Ce mois" />
+      <h1>Ton bilan</h1>
+      <p className="mb-4 text-stone-400">{intro}</p>
+      <StepNav label="Étapes du bilan" steps={BILAN_STEPS} current={step} onChange={go} />
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">1. Où tu en es</h2>
-        <TrackingFigures summary={summary} />
-        <p className="text-sm text-stone-600 dark:text-stone-400">{regularityText(summary.monthsDone, summary.monthsDue)}</p>
-      </section>
+      {step === 0 && (
+        <div className="space-y-3">
+          <TrackingFigures summary={summary} />
+          <p className="text-[15px] text-stone-400">{regularityText(summary.monthsDone, summary.monthsDue)}</p>
+        </div>
+      )}
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">2. Ta répartition</h2>
-        <div className="card space-y-2 text-sm">
-          {split.lines.map((l) => (
-            <div key={l.envelope} className="flex items-baseline justify-between gap-3">
-              <span>{ENVELOPE_LABELS[l.envelope]}</span>
-              <span>
-                <strong>{l.actualPct} %</strong> <span className="text-stone-500">(plan : {l.plannedPct} %)</span>
-              </span>
-            </div>
-          ))}
-          <p className="text-xs text-stone-500">
+      {step === 1 && (
+        <div className="space-y-4">
+          <div className="border-t border-stone-800">
+            {split.lines.map((l) => (
+              <InfoRow
+                key={l.envelope}
+                label={ENVELOPE_LABELS[l.envelope]}
+                sub={`Prévu : ${l.plannedPct} %`}
+                value={<span className="figure text-xl">{l.actualPct} %</span>}
+              />
+            ))}
+          </div>
+          <p className="text-[15px] text-stone-400">
             Calculée sur {split.basis === 'valeur' ? 'la valeur des comptes' : 'les montants versés'}.
           </p>
+          <Notice level={advice ? 'attention' : 'info'}>{advice ?? 'Ta répartition suit le plan : rien à changer.'}</Notice>
         </div>
-        <Notice level={advice ? 'attention' : 'info'}>{advice ?? 'Ta répartition suit le plan : rien à changer.'}</Notice>
-      </section>
+      )}
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">3. Ce qui a changé dehors</h2>
-        {summary.accounts.map((t) => {
-          const check = feeCheckText(t.platform);
-          return (
-            <Notice key={t.platform.id} level={check.level}>
-              {check.text}
-            </Notice>
-          );
-        })}
-      </section>
+      {step === 2 && (
+        <div className="space-y-3">
+          {summary.accounts.map((t) => {
+            const check = feeCheckText(t.platform);
+            return (
+              <Notice key={t.platform.id} level={check.level}>
+                {check.text}
+              </Notice>
+            );
+          })}
+        </div>
+      )}
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">4. Et toi ?</h2>
-        <div className="card space-y-3">
-          <p className="font-medium">Depuis la dernière fois, ta situation a-t-elle changé ?</p>
+      {step === 3 && (
+        <div className="space-y-4">
+          <p className="font-bold text-stone-50">Depuis la dernière fois, ta situation a-t-elle changé ?</p>
           <ChoiceList name="Ta situation" options={SITUATION_OPTIONS} value={situation} onChange={setSituation} />
           <label className="block space-y-1">
-            <span className="text-sm font-medium">Une note pour le prochain bilan (facultatif)</span>
+            <span className="text-[15px] text-stone-300">Une note pour le prochain bilan (facultatif)</span>
             <textarea
-              className="input min-h-[5rem]"
+              className="input min-h-[4.5rem]"
               maxLength={2000}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -203,7 +223,9 @@ export function BilanPage() {
             {saving ? 'Enregistrement…' : 'Terminer mon bilan'}
           </button>
         </div>
-      </section>
+      )}
+
+      {step < 3 && <StepFooter onBack={step > 0 ? () => go(step - 1) : undefined} onNext={() => go(step + 1)} />}
     </div>
   );
 }

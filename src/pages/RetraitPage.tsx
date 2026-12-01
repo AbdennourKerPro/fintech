@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { StepFooter, StepNav } from '../components/AppShell';
+import { BackLink, InfoRow } from '../components/Rows';
 import { formatGain } from '../components/TrackingFigures';
 import { ErrorBox, EuroInput, Loading, Notice } from '../components/ui';
 import { platformById } from '../domain/accounts';
@@ -26,14 +28,19 @@ import { useAsync } from '../lib/useAsync';
 function Line({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-stone-600 dark:text-stone-400">{label}</dt>
-      <dd className={strong ? 'text-lg font-semibold' : 'font-medium'}>{value}</dd>
+      <dt className={strong ? 'font-bold text-stone-50' : 'text-stone-400'}>{label}</dt>
+      <dd className={strong ? 'figure text-xl' : 'font-bold tabular-nums'}>{value}</dd>
     </div>
   );
 }
 
 const cents = (n: number) =>
-  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n);
+  new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: n % 1 ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(n);
 
 export function RetraitPage() {
   const repo = useRepo();
@@ -52,6 +59,7 @@ export function RetraitPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<WithdrawalRecord | null>(null);
+  const [step, setStep] = useState(0);
 
   const data = state.data;
   const source = data ? withdrawalSource(data.accounts, (id) => platformById(id)?.envelope) : null;
@@ -80,8 +88,9 @@ export function RetraitPage() {
 
   if (!profile || !source || !tracking) {
     return (
-      <div className="card mt-4 space-y-3">
-        <h1 className="text-xl font-semibold">Mon retrait</h1>
+      <div className="space-y-4">
+        <BackLink to="/point" label="Ce mois" />
+        <h1>Mon retrait</h1>
         <p>Les retraits se préparent ici une fois ton compte de retrait ouvert et alimenté.</p>
         <Link to="/comptes" className="btn-primary">
           Mes comptes
@@ -99,11 +108,11 @@ export function RetraitPage() {
   if (saved) {
     const after = nextWithdrawalOn(answers, tracking.fundedOn, saved.doneOn);
     return (
-      <div className="card mt-4 space-y-3">
-        <h1 className="text-xl font-semibold">Retrait noté</h1>
+      <div className="space-y-4">
+        <h1>Retrait noté</h1>
         <p>
-          {formatEuros(saved.amount)} demandés le {formatDate(saved.doneOn)}, dont {cents(saved.gainPart)} de gains. Le reste de
-          ton argent continue de travailler.
+          {formatEuros(saved.amount)} demandés le {formatDate(saved.doneOn)}, dont {cents(saved.gainPart)} de gains. Le reste de ton argent
+          continue de travailler.
         </p>
         <p>{after ? `Prochain retrait prévu le ${formatDate(after)}.` : 'Aucun autre retrait prévu.'}</p>
         <Link to="/suivi" className="btn-primary">
@@ -121,7 +130,13 @@ export function RetraitPage() {
 
   async function save() {
     if (!amount || !value || !tax) return;
-    const record: WithdrawalRecord = { platformId: platform.id, doneOn, amount, valueBefore: value, gainPart: tax.gainPart };
+    const record: WithdrawalRecord = {
+      platformId: platform.id,
+      doneOn,
+      amount,
+      valueBefore: value,
+      gainPart: tax.gainPart,
+    };
     setSaving(true);
     setError(null);
     try {
@@ -135,85 +150,117 @@ export function RetraitPage() {
     }
   }
 
+  const reachable = tax && gains > 0 ? (tax.blocked ? 2 : 3) : 1;
+  const go = (i: number) => {
+    setStep(i);
+    window.scrollTo(0, 0);
+  };
+  const shown = Math.min(step, reachable - 1);
+
   return (
-    <div className="space-y-6 pt-2">
-      <section className="space-y-1">
-        <h1 className="text-2xl font-semibold">Mon retrait</h1>
-        <p className="text-stone-600 dark:text-stone-400">
-          {ENVELOPE_LABELS[platform.envelope]} chez {platform.name}, ouvert depuis le {formatDate(tracking.fundedOn)}.
-        </p>
-      </section>
+    <div>
+      <BackLink to="/point" label="Ce mois" />
+      <h1>Mon retrait</h1>
+      <p className="mb-3 text-stone-400">
+        {ENVELOPE_LABELS[platform.envelope]} chez {platform.name}, depuis le {formatDate(tracking.fundedOn)}
+      </p>
 
-      {next === null ? (
-        <Notice level="info">
-          {answers.rhythm === 'date'
-            ? 'Ton retrait à date fixe est fait. Tu peux en préparer un autre ici si besoin.'
-            : 'Tu n’as pas choisi de rythme de retrait. Tu peux le faire dans ton profil, ou préparer un retrait ponctuel ici.'}
-        </Notice>
-      ) : due ? (
-        <Notice level="attention">C’est le moment de ton retrait (échéance du {formatDate(next)}).</Notice>
-      ) : (
-        <Notice level="info">
-          Prochain retrait prévu le <strong>{formatDate(next)}</strong>. Rien à faire d’ici là : tu peux juste regarder ce que ça
-          donnerait aujourd’hui.
-        </Notice>
-      )}
-
-      <section className="card space-y-3">
-        <h2 className="font-semibold">1. Combien retirer</h2>
-        <EuroInput
-          label={`Valeur affichée aujourd’hui par ${platform.name}`}
-          value={value}
-          onChange={setValue}
-          placeholder="Par exemple 2 350"
-        />
-        {value !== undefined && (
-          <dl className="space-y-2 text-sm">
-            <Line label="Versements encore sur le compte" value={formatEuros(premiums)} />
-            <Line label="Gains" value={formatGain(value - premiums)} />
-          </dl>
-        )}
-        {value !== undefined && gains <= 0 && (
+      <div className="mb-5">
+        {next === null ? (
           <Notice level="info">
-            Pas de gains à retirer pour l’instant : on ne touche pas au capital. Laisse passer quelques mois et reviens ici, ton
-            plan continue normalement.
+            {answers.rhythm === 'date'
+              ? 'Ton retrait à date fixe est fait. Tu peux en préparer un autre ici si besoin.'
+              : 'Tu n’as pas choisi de rythme de retrait. Tu peux le faire dans ton profil, ou préparer un retrait ponctuel ici.'}
+          </Notice>
+        ) : due ? (
+          <Notice level="attention">C’est le moment de ton retrait (échéance du {formatDate(next)}).</Notice>
+        ) : (
+          <Notice level="info">
+            Prochain retrait prévu le <strong>{formatDate(next)}</strong>. Rien à faire d’ici là : regarde ce que ça donnerait aujourd’hui.
           </Notice>
         )}
-        {gains > 0 && (
-          <>
-            <p className="text-sm">
-              Selon ta règle ({answers.rule === 'part_gains' ? `${answers.gainsShare ?? 50} % des gains` : 'tous les gains'}), tu peux
-              retirer <strong>{formatEuros(proposal)}</strong>.
-            </p>
-            <EuroInput label="Montant que tu retires" value={amount} onChange={setAmount} placeholder={String(proposal)} />
-            {amount !== undefined && amount > 0 && amount < 100 && amount <= gains && (
-              <Notice level="info">
-                Petit montant : tu peux aussi le laisser travailler et retirer davantage à la prochaine échéance. Certains contrats
-                imposent un minimum par retrait : la plateforme te le dira.
-              </Notice>
-            )}
-            {amount !== undefined && amount > gains && (
-              <Notice level="attention">Au-delà de {formatEuros(Math.floor(gains))}, tu retirerais aussi du capital.</Notice>
-            )}
-          </>
-        )}
-      </section>
+      </div>
 
-      {tax && gains > 0 && (
-        <section className="card space-y-3">
-          <h2 className="font-semibold">2. Ce que tu recevras</h2>
+      <StepNav
+        label="Étapes du retrait"
+        steps={['Combien retirer', 'Ce que tu reçois', `La demande sur ${platform.name}`]}
+        current={shown}
+        reachable={reachable}
+        onChange={go}
+      />
+
+      {shown === 0 && (
+        <div className="space-y-4">
+          <EuroInput
+            label={`Valeur affichée aujourd’hui par ${platform.name}`}
+            value={value}
+            onChange={setValue}
+            placeholder="Par exemple 2 350"
+          />
+          {value !== undefined && (
+            <dl className="space-y-1.5 text-[15px]">
+              <Line label="Versements encore sur le compte" value={formatEuros(premiums)} />
+              <Line label="Gains" value={formatGain(value - premiums)} />
+            </dl>
+          )}
+          {value !== undefined && gains <= 0 && (
+            <Notice level="info">
+              Pas de gains à retirer pour l’instant : on ne touche pas au capital. Laisse passer quelques mois et reviens ici, ton plan
+              continue normalement.
+            </Notice>
+          )}
+          {gains > 0 && (
+            <>
+              <EuroInput label="Montant que tu retires" value={amount} onChange={setAmount} placeholder={String(proposal)} />
+              <p className="text-[15px] text-stone-400">
+                Ta règle ({answers.rule === 'part_gains' ? `${answers.gainsShare ?? 50} % des gains` : 'tous les gains'}) propose{' '}
+                {formatEuros(proposal)}.
+              </p>
+              {amount !== undefined && amount > 0 && amount < 100 && amount <= gains && (
+                <Notice level="info">
+                  Petit montant : tu peux aussi le laisser travailler et retirer davantage à la prochaine échéance. Certains contrats
+                  imposent un minimum par retrait : la plateforme te le dira.
+                </Notice>
+              )}
+              {amount !== undefined && amount > gains && (
+                <Notice level="attention">Au-delà de {formatEuros(Math.floor(gains))}, tu retirerais aussi du capital.</Notice>
+              )}
+            </>
+          )}
+          {own.length > 0 && (
+            <div className="pt-2">
+              <h2 className="mb-1 font-display text-[15px] text-stone-400">Tes retraits</h2>
+              <div className="border-t border-stone-800">
+                {[...own].reverse().map((w) => (
+                  <InfoRow
+                    key={w.id ?? w.doneOn}
+                    label={formatDate(w.doneOn)}
+                    sub={`dont ${cents(w.gainPart)} de gains`}
+                    value={formatEuros(w.amount)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {shown === 1 && tax && (
+        <div className="space-y-4">
           {tax.blocked ? (
             <Notice level="bloquant">{tax.blocked}</Notice>
           ) : (
             <>
-              <dl className="space-y-2 text-sm">
+              <dl className="space-y-1.5 text-[15px]">
                 <Line label="Montant demandé" value={formatEuros(amount!)} />
                 <Line label="dont gains (seuls imposés)" value={cents(tax.gainPart)} />
                 <Line label="Prélèvements sociaux" value={`− ${cents(tax.social)}`} />
                 <Line label="Impôt sur le revenu" value={`− ${cents(tax.incomeTax)}`} />
-                <Line label="Tu reçois environ" value={cents(tax.net)} strong />
               </dl>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-stone-600 dark:text-stone-400">
+              <div className="border-t border-stone-800 pt-3">
+                <Line label="Tu reçois environ" value={cents(tax.net)} strong />
+              </div>
+              <ul className="list-disc space-y-1 pl-5 text-[15px] text-stone-400">
                 {tax.notes.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
@@ -223,40 +270,28 @@ export function RetraitPage() {
               </p>
             </>
           )}
-        </section>
+        </div>
       )}
 
-      {tax && gains > 0 && !tax.blocked && (
-        <section className="card space-y-3">
-          <h2 className="font-semibold">3. Sur {platform.name}</h2>
-          <ol className="list-decimal space-y-2 pl-5 text-sm">
+      {shown === 2 && (
+        <div className="space-y-4">
+          <ol className="list-decimal space-y-2 pl-5 text-[15px] marker:font-display marker:text-galaxy-lavender">
             {steps.map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ol>
           <label className="block space-y-1">
-            <span className="text-sm font-medium">Date de ta demande</span>
+            <span className="text-[15px] text-stone-300">Date de ta demande</span>
             <input className="input" type="date" value={doneOn} max={today} onChange={(e) => setDoneOn(e.target.value)} />
           </label>
           {error && <Notice level="bloquant">{error}</Notice>}
           <button type="button" className="btn-primary" disabled={saving} onClick={() => void save()}>
             {saving ? 'Enregistrement…' : 'J’ai fait la demande'}
           </button>
-        </section>
+        </div>
       )}
 
-      {own.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Tes retraits</h2>
-          <ul className="card space-y-1 text-sm">
-            {[...own].reverse().map((w) => (
-              <li key={w.id ?? w.doneOn}>
-                <strong>{formatDate(w.doneOn)}</strong> : {formatEuros(w.amount)}, dont {cents(w.gainPart)} de gains
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <StepFooter onBack={shown > 0 ? () => go(shown - 1) : undefined} onNext={shown < reachable - 1 ? () => go(shown + 1) : undefined} />
     </div>
   );
 }
