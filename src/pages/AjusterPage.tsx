@@ -74,7 +74,7 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
                 {done.map((a) => (
                   <li key={a.text}>
                     {a.text}
-                    {a.warning && <span className="block text-amber-900">{a.warning}</span>}
+                    {a.warning && <span className="block font-medium text-ink"><span aria-hidden="true">⚠︎ </span>{a.warning}</span>}
                   </li>
                 ))}
               </ol>
@@ -199,7 +199,7 @@ function Editor({ initial }: { initial: ProfileAnswers }) {
                 {actions.map((a) => (
                   <li key={a.text}>
                     {a.text}
-                    {a.warning && <span className="block text-amber-900">{a.warning}</span>}
+                    {a.warning && <span className="block font-medium text-ink"><span aria-hidden="true">⚠︎ </span>{a.warning}</span>}
                   </li>
                 ))}
               </ol>

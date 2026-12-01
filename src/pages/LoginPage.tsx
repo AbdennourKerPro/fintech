@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Notice } from '../components/ui';
 import { useAuth } from '../lib/auth';
 
 type Step = 'email' | 'code';
@@ -48,7 +49,7 @@ export function LoginPage() {
       <div className="wrap login-layout">
         <div className="login-intro">
           <h1 id="login-intro">Ton plan d’investissement</h1>
-          <p className="mt-3 max-w-[34ch] text-body sm:text-lg">
+          <p className="mt-3 max-w-[34ch] sm:text-lg">
             Prépare ta répartition et retrouve tes 12 derniers mois de versements.
           </p>
         </div>
@@ -106,11 +107,7 @@ export function LoginPage() {
             </form>
           )}
 
-          {error && (
-            <p role="alert" className="notice border-red-200 bg-red-50 text-red-900">
-              {error}
-            </p>
-          )}
+          {error && <Notice level="bloquant">{error}</Notice>}
         </div>
       </div>
     </section>

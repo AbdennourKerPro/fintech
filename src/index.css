@@ -4,10 +4,17 @@
 
 :root {
   color-scheme: light;
-  --p-bg: #f8f8f8; --p-surface: #eeeeee; --p-ink: #0a0a0a; --p-muted: #6a6a6a;
-  --p-accent: #1f6b3a; --p-accent-ink: #ffffff; --p-action: #1f6b3a; --p-action-ink: #ffffff;
-  --p-inv-bg: #0a0a0a; --p-inv-surface: #171717; --p-inv-ink: #f8f8f8; --p-inv-muted: #939393;
-  --p-inv-accent: #1f6b3a; --p-inv-accent-ink: #ffffff; --p-inv-action: #1f6b3a; --p-inv-action-ink: #ffffff;
+  --p-bg: #f6f6f6;
+  --p-surface: #f0f0f0;
+  --p-ink: #101010;
+  --p-body: #454545;
+  --p-muted: #606060;
+  --p-outline: #767676;
+  --p-line: #dcdcdc;
+  --p-accent: #181818;
+  --p-accent-secondary: #a0a0a0;
+  --p-accent-surface: #eaeaea;
+  --p-inv-muted: #c4c4c4;
   --font-display: "Mona Sans Variable", system-ui, sans-serif;
   --font-text: "Mona Sans Variable", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -114,16 +121,69 @@
   }
 
   .btn-primary,
-  .btn-secondary {
-    @apply inline-flex min-h-12 w-full items-center justify-center rounded-[var(--radius-control)] border px-4 py-2.5 text-center text-[15px] font-semibold leading-snug transition disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:translate-y-px;
+  .btn-secondary,
+  .home-action {
+    @apply rounded-[var(--radius-control)] border;
+    background-color: var(--button-fill);
+    background-image: linear-gradient(180deg, var(--button-highlight), transparent);
+    border-color: var(--button-border);
+    color: var(--button-ink);
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
   }
 
-  .btn-primary {
-    @apply border-transparent bg-accent text-white enabled:hover:bg-accent-hover [&:any-link:hover]:bg-accent-hover;
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex min-h-12 w-full items-center justify-center px-4 py-2.5 text-center text-[15px] font-semibold leading-snug;
+  }
+
+  .btn-primary,
+  .home-action-primary {
+    --button-fill: var(--p-accent);
+    --button-hover: #303030;
+    --button-press: var(--p-ink);
+    --button-border: var(--p-ink);
+    --button-hover-border: var(--p-body);
+    --button-highlight: rgb(255 255 255 / 10%);
+    --button-ink: white;
   }
 
   .btn-secondary {
-    @apply border-outline bg-white text-ink enabled:hover:bg-subtle [&:any-link:hover]:bg-subtle;
+    --button-fill: #e5e5e5;
+    --button-hover: #dadada;
+    --button-press: #d0d0d0;
+    --button-border: var(--p-outline);
+    --button-hover-border: var(--p-body);
+    --button-highlight: rgb(255 255 255 / 65%);
+    --button-ink: var(--p-ink);
+  }
+
+  :is(.btn-primary, .btn-secondary):disabled {
+    @apply cursor-not-allowed border-line bg-accent-surface text-muted;
+    background-image: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.btn-primary, .btn-secondary, .home-action):not(:disabled):hover {
+      background-color: var(--button-hover);
+      border-color: var(--button-hover-border);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :is(.btn-primary, .btn-secondary):not(:disabled):hover { transform: translateY(-1px); }
+      .home-action:hover { transform: translateY(-2px); }
+      .home-action:hover > svg { transform: translateX(2px); }
+    }
+  }
+
+  :is(.btn-primary, .btn-secondary, .home-action):not(:disabled):active {
+    background-color: var(--button-press);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.btn-primary, .btn-secondary, .home-action):not(:disabled):active {
+      transform: translateY(1px);
+      transition-duration: 90ms;
+    }
   }
 
   .btn-link {
@@ -179,7 +239,23 @@
   }
 
   .notice {
-    @apply rounded-[var(--radius-control)] border px-4 py-3 text-sm;
+    @apply flex items-start gap-2.5 rounded-[var(--radius-control)] border border-line bg-subtle px-4 py-3 text-sm text-ink;
+  }
+
+  .notice[data-level="attention"] {
+    @apply border-outline;
+  }
+
+  .notice[data-level="bloquant"] {
+    @apply border-ink bg-accent-surface;
+  }
+
+  .notice-icon {
+    @apply mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border border-current text-xs font-bold leading-none;
+  }
+
+  [data-level="bloquant"] .notice-icon {
+    @apply border-ink bg-ink text-white;
   }
 
   .muted {
@@ -191,24 +267,26 @@
   }
 
   .home-metric {
-    @apply flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-panel)] border border-accent-line bg-accent-surface;
-    background-image: radial-gradient(ellipse at 86% 60%, #f6faf3, transparent 70%);
+    @apply flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-subtle;
+    background-image: radial-gradient(ellipse at 86% 28%, white, transparent 74%);
   }
 
   .home-action {
-    @apply grid min-h-[72px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--radius-control)] border border-line bg-white p-3 leading-snug transition-colors hover:border-accent hover:bg-accent-surface sm:px-4;
+    @apply grid min-h-[72px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3 leading-snug sm:px-4;
+  }
+
+  .home-action:not(.home-action-primary) {
+    --button-fill: white;
+    --button-hover: var(--p-surface);
+    --button-press: var(--p-accent-surface);
+    --button-border: var(--p-line);
+    --button-hover-border: var(--p-outline);
+    --button-highlight: transparent;
+    --button-ink: var(--p-ink);
   }
 
   .home-action > svg {
-    transition: transform 160ms ease;
-  }
-
-  .home-action:hover > svg {
-    transform: translateX(2px);
-  }
-
-  .home-action-primary {
-    @apply border-accent bg-accent text-white hover:bg-accent-hover;
+    transition: transform 150ms ease;
   }
 
   .login-screen {
@@ -220,7 +298,11 @@
   }
 
   .login-intro {
-    @apply relative isolate overflow-hidden md:flex md:min-h-[28rem] md:flex-col md:justify-end md:rounded-[var(--radius-panel)] md:border md:border-accent-line md:bg-accent-surface md:p-8 lg:min-h-[33rem] lg:p-12;
+    @apply relative isolate flex min-h-48 flex-col justify-end overflow-hidden rounded-[var(--radius-panel)] border border-ink bg-ink p-5 text-white sm:p-7 md:min-h-[28rem] md:p-8 lg:min-h-[33rem] lg:p-12;
+  }
+
+  .login-intro p {
+    color: var(--p-inv-muted);
   }
 
   @media (min-width: 768px) {
@@ -234,12 +316,12 @@
   }
 
   .login-intro::before {
-    @apply pointer-events-none absolute -z-10 hidden content-[''] md:block;
+    @apply pointer-events-none absolute -z-10 content-[''];
     inset: 0;
     background:
-      repeating-radial-gradient(circle at 82% 19%, transparent 0 32px, #1f6b3a1c 33px 34px, transparent 35px 52px),
-      radial-gradient(ellipse at 82% 16%, #f9fff7, transparent 68%);
-    mask-image: linear-gradient(black 32%, transparent 87%);
+      repeating-radial-gradient(circle at 84% 10%, transparent 0 28px, rgb(255 255 255 / 9%) 29px, transparent 30px 46px),
+      radial-gradient(ellipse at 84% 12%, #404040, transparent 67%);
+    mask-image: linear-gradient(black, transparent 90%);
   }
 }
 

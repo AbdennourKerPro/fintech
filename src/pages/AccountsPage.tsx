@@ -80,7 +80,7 @@ export function AccountsPage() {
           const existing = hasExistingAccountFor(platform, profile.answers);
           return (
             <li key={platform.id} className="surface group">
-              <Link to={`/comptes/${platform.id}`} className="flex min-h-12 items-center gap-3 hover:text-accent">
+              <Link to={`/comptes/${platform.id}`} className="flex min-h-12 items-center gap-3 underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current">
                 <span className="min-w-0 flex-1 space-y-2">
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0">

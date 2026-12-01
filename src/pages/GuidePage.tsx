@@ -57,7 +57,7 @@ function Checklist({
               <span className="space-y-1">
                 <span className={`block font-bold ${checked ? 'text-muted line-through' : 'text-ink'}`}>{fill(s.title)}</span>
                 {s.detail && <span className="block text-[15px] text-muted">{fill(s.detail)}</span>}
-                {s.warning && <span className="block text-[15px] text-amber-900">⚠ {fill(s.warning)}</span>}
+                {s.warning && <span className="block text-[15px] font-medium text-ink"><span aria-hidden="true">⚠︎ </span>{fill(s.warning)}</span>}
               </span>
             </label>
           </li>

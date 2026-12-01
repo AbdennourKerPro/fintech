@@ -99,14 +99,10 @@ export function EuroInput({
 }
 
 export function Notice({ level, children }: { level: 'bloquant' | 'attention' | 'info'; children: ReactNode }) {
-  const styles = {
-    bloquant: 'border-red-200 bg-red-50 text-red-900',
-    attention: 'border-amber-200 bg-amber-50 text-amber-950',
-    info: 'border-accent-line bg-accent-surface text-ink',
-  }[level];
   return (
-    <div role={level === 'bloquant' ? 'alert' : 'note'} className={`notice ${styles}`}>
-      {children}
+    <div role={level === 'bloquant' ? 'alert' : 'note'} className="notice" data-level={level}>
+      <span className="notice-icon" aria-hidden="true">{level === 'info' ? 'i' : '!'}</span>
+      <div className="min-w-0 break-words">{children}</div>
     </div>
   );
 }

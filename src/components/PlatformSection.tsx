@@ -52,7 +52,7 @@ function PlatformDetails({ platform, pocket }: { platform: Platform; pocket: Poc
           {platform.caveats.map((c) => (
             <p key={c}>{c}</p>
           ))}
-          <p className={check.level === 'attention' ? 'font-bold text-amber-900' : 'text-muted'}>
+          <p className={check.level === 'attention' ? 'font-semibold text-ink' : 'text-muted'}>
             {check.text} Source : {platform.source}.
           </p>
           <a href={platform.officialUrl} target="_blank" rel="noreferrer" className="btn-link">

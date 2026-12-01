@@ -22,7 +22,7 @@ function Orbit({ months }: { months: OrbitMonth[] }) {
 
   return (
     <svg viewBox="0 0 260 260" className="mx-auto block w-full max-w-[16rem]" role="img" aria-label={`Tes versements des 12 derniers mois. ${months.map(({ month, state }) => `${month.slice(0, 7)} : ${STATE_TEXT[state]}`).join(". ")}`}>
-      <g fill="none" stroke="#1f6b3a" aria-hidden="true">
+      <g fill="none" stroke="var(--p-accent)" aria-hidden="true">
         <circle cx={center} cy={center} r={radius} strokeOpacity=".24" />
         <circle cx={center} cy={center} r={radius - 20} strokeOpacity=".16" strokeDasharray="2 4" />
         <circle cx={center} cy={center} r={radius - 40} strokeOpacity=".1" />
@@ -36,7 +36,7 @@ function Orbit({ months }: { months: OrbitMonth[] }) {
         return (
           <g key={month}>
             <title>{`${month.slice(0, 7)} · ${STATE_TEXT[state]}`}</title>
-            {current && <circle cx={point.x} cy={point.y} r="12" fill="#cddfce" />}
+            {current && <circle cx={point.x} cy={point.y} r="12" fill="var(--p-line)" />}
             <circle
               cx={point.x}
               cy={point.y}
@@ -51,7 +51,7 @@ function Orbit({ months }: { months: OrbitMonth[] }) {
               textAnchor="middle"
               dominantBaseline="central"
               fontSize="11"
-              fill={current ? '#1f6b3a' : '#454a45'}
+              fill={current ? 'var(--p-accent)' : 'var(--p-body)'}
               fontWeight={current ? 700 : 500}
             >
               {MONTH_LABELS[monthIndex]}
@@ -59,19 +59,19 @@ function Orbit({ months }: { months: OrbitMonth[] }) {
           </g>
         );
       })}
-      <text x={center} y={center - 4} textAnchor="middle" fontSize="22" fontWeight="500" fill="#1f6b3a" aria-hidden="true">12</text>
-      <text x={center} y={center + 14} textAnchor="middle" fontSize="11" fill="#454a45" aria-hidden="true">mois</text>
+      <text x={center} y={center - 4} textAnchor="middle" fontSize="22" fontWeight="500" fill="var(--p-accent)" aria-hidden="true">12</text>
+      <text x={center} y={center + 14} textAnchor="middle" fontSize="11" fill="var(--p-body)" aria-hidden="true">mois</text>
     </svg>
   );
 }
 
 const STATE_DOT: Record<OrbitMonth['state'], { radius: number; fill: string; stroke?: string }> = {
-  fait: { radius: 5.5, fill: '#1f6b3a' },
-  partiel: { radius: 5.5, fill: '#81ae8b', stroke: '#1f6b3a' },
-  saute: { radius: 4.5, fill: '#eaf2eb', stroke: '#868e85' },
-  manque: { radius: 3.5, fill: '#868e85' },
-  avant: { radius: 2.5, fill: '#a4b7a5' },
-  en_cours: { radius: 6, fill: '#f6faf3', stroke: '#1f6b3a' },
+  fait: { radius: 5.5, fill: 'var(--p-accent)' },
+  partiel: { radius: 5.5, fill: 'var(--p-accent-secondary)', stroke: 'var(--p-accent)' },
+  saute: { radius: 4.5, fill: 'white', stroke: 'var(--p-outline)' },
+  manque: { radius: 3.5, fill: 'var(--p-outline)' },
+  avant: { radius: 2.5, fill: 'var(--p-accent-secondary)' },
+  en_cours: { radius: 6, fill: 'white', stroke: 'var(--p-accent)' },
 };
 
 const STATE_TEXT: Record<OrbitMonth['state'], string> = {
@@ -129,7 +129,7 @@ function Overview({ today, months, items, children }: { today: Date; months: Orb
   return (
     <div data-enter>
       <header className="mb-6 sm:mb-8">
-        <p className="mb-2 text-sm font-medium text-accent">{monthTitle(today)} {today.getFullYear()}</p>
+        <p className="mb-2 text-sm font-medium text-muted">{monthTitle(today)} {today.getFullYear()}</p>
         <h1>Vue d’ensemble</h1>
       </header>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-7">
@@ -145,11 +145,11 @@ function Overview({ today, months, items, children }: { today: Date; months: Orb
             </div>
             <Orbit months={months} />
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-accent-line px-4 py-3 text-[13px] text-body sm:px-6">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-[13px] text-body sm:px-6">
             <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-accent" aria-hidden="true" />Versé</span>
             <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-accent bg-accent-secondary" aria-hidden="true" />Partiel</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-outline" aria-hidden="true" />Sauté</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-accent ring-2 ring-accent-line" aria-hidden="true" />Mois en cours</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-outline bg-white" aria-hidden="true" />Sauté</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-accent bg-white ring-2 ring-line" aria-hidden="true" />Mois en cours</span>
           </div>
         </section>
       </div>
