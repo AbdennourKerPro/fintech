@@ -75,8 +75,8 @@ export function TabBar() {
   const { pathname } = useLocation();
 
   return (
-    <nav aria-label="Navigation principale" className="md:px-4">
-      <ul className="mx-auto grid max-w-xl grid-cols-4 gap-1 px-2 py-2 md:grid-cols-1 md:px-0">
+    <nav aria-label="Navigation principale" className="app-nav">
+      <ul className="grid grid-cols-4 gap-1.5 md:grid-cols-1">
         {TABS.map((tab) => (
           <li key={tab.to} className="min-w-0">
             <Link to={tab.to} aria-current={isActive(tab, pathname) ? 'page' : undefined} className="nav-link">
@@ -208,7 +208,7 @@ export function StepNav({
   reachable?: number;
 }) {
   return (
-    <div className="mb-6 space-y-3 rounded-[var(--radius-panel)] border border-line bg-white p-2 min-[360px]:p-3 sm:p-4">
+    <div className="surface mb-6 space-y-3 p-2 min-[360px]:p-3 sm:p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <p className="font-semibold text-ink">{steps[current]}</p>
         <span className="text-sm tabular-nums text-muted">Étape {current + 1} sur {steps.length}</span>
@@ -230,10 +230,10 @@ export function StepNav({
             >
               <span className={`grid h-8 w-8 place-items-center rounded-full font-display text-[13px] font-bold transition-colors ${
                 active
-                  ? 'bg-accent text-white'
+                  ? 'bg-accent text-accent-ink'
                   : done
                     ? 'bg-accent-surface text-accent'
-                    : 'bg-white text-muted ring-1 ring-inset ring-outline group-hover:text-ink'
+                    : 'bg-field text-muted ring-1 ring-inset ring-outline group-hover:text-ink'
               }`}>
                 {i + 1}
               </span>

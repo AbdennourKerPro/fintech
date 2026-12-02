@@ -21,12 +21,13 @@ function Orbit({ months }: { months: OrbitMonth[] }) {
   };
 
   return (
-    <svg viewBox="0 0 260 260" className="mx-auto block w-full max-w-[16rem]" role="img" aria-label={`Tes versements des 12 derniers mois. ${months.map(({ month, state }) => `${month.slice(0, 7)} : ${STATE_TEXT[state]}`).join(". ")}`}>
+    <svg viewBox="0 0 260 260" className="home-orbit" role="img" aria-label={`Tes versements des 12 derniers mois. ${months.map(({ month, state }) => `${month.slice(0, 7)} : ${STATE_TEXT[state]}`).join(". ")}`}>
       <g fill="none" stroke="var(--p-accent)" aria-hidden="true">
-        <circle cx={center} cy={center} r={radius} strokeOpacity=".24" />
-        <circle cx={center} cy={center} r={radius - 20} strokeOpacity=".16" strokeDasharray="2 4" />
-        <circle cx={center} cy={center} r={radius - 40} strokeOpacity=".1" />
-        <path d="M66 130h128M130 66v128" strokeOpacity=".12" />
+        <circle cx={center} cy={center} r={radius - 7} strokeOpacity=".25" strokeWidth="2" strokeDasharray="1 4.93" />
+        <circle cx={center} cy={center} r={radius} strokeOpacity=".36" />
+        <circle cx={center} cy={center} r={radius - 28} strokeOpacity=".19" />
+        <circle cx={center} cy={center} r={radius - 45} strokeOpacity=".13" />
+        <path d="M60 130h140M130 60v140" strokeOpacity=".15" />
       </g>
       {months.map(({ month, state }, index) => {
         const point = at(index, radius);
@@ -36,7 +37,7 @@ function Orbit({ months }: { months: OrbitMonth[] }) {
         return (
           <g key={month}>
             <title>{`${month.slice(0, 7)} · ${STATE_TEXT[state]}`}</title>
-            {current && <circle cx={point.x} cy={point.y} r="12" fill="var(--p-line)" />}
+            {current && <circle cx={point.x} cy={point.y} r="11" fill="var(--p-field)" stroke="var(--p-accent)" strokeOpacity=".75" />}
             <circle
               cx={point.x}
               cy={point.y}
@@ -59,8 +60,8 @@ function Orbit({ months }: { months: OrbitMonth[] }) {
           </g>
         );
       })}
-      <text x={center} y={center - 4} textAnchor="middle" fontSize="22" fontWeight="500" fill="var(--p-accent)" aria-hidden="true">12</text>
-      <text x={center} y={center + 14} textAnchor="middle" fontSize="11" fill="var(--p-body)" aria-hidden="true">mois</text>
+      <text x={center} y={center + 2} textAnchor="middle" fontSize="32" fontWeight="500" letterSpacing="-1.7" fill="var(--p-ink)" aria-hidden="true">12</text>
+      <text x={center} y={center + 18} textAnchor="middle" fontSize="12" fill="var(--p-body)" aria-hidden="true">mois</text>
     </svg>
   );
 }
@@ -68,10 +69,10 @@ function Orbit({ months }: { months: OrbitMonth[] }) {
 const STATE_DOT: Record<OrbitMonth['state'], { radius: number; fill: string; stroke?: string }> = {
   fait: { radius: 5.5, fill: 'var(--p-accent)' },
   partiel: { radius: 5.5, fill: 'var(--p-accent-secondary)', stroke: 'var(--p-accent)' },
-  saute: { radius: 4.5, fill: 'white', stroke: 'var(--p-outline)' },
-  manque: { radius: 3.5, fill: 'var(--p-outline)' },
-  avant: { radius: 2.5, fill: 'var(--p-accent-secondary)' },
-  en_cours: { radius: 6, fill: 'white', stroke: 'var(--p-accent)' },
+  saute: { radius: 4.5, fill: 'var(--p-field)', stroke: 'var(--p-muted)' },
+  manque: { radius: 3.5, fill: 'var(--p-accent-secondary)' },
+  avant: { radius: 2.5, fill: 'var(--p-outline)' },
+  en_cours: { radius: 5.5, fill: 'var(--p-field)', stroke: 'var(--p-accent)' },
 };
 
 const STATE_TEXT: Record<OrbitMonth['state'], string> = {
@@ -105,16 +106,16 @@ function TodoList({ items }: { items: Todo[] }) {
         return (
           <li key={item.to + item.title}>
             <Link to={item.to} className={`home-action${primary ? ' home-action-primary' : ''}`}>
-              <span className={`grid size-8 place-items-center rounded-[5px] ${primary ? 'bg-white/15' : item.urgent ? 'bg-accent-surface text-accent' : 'bg-subtle text-muted'}`} aria-hidden="true">
+              <span className={`grid size-8 place-items-center rounded-lg border border-line ${primary || item.urgent ? 'bg-accent-surface text-accent' : 'bg-subtle text-muted'}`} aria-hidden="true">
                 <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                   <path d={ACTION_ICONS[item.to] ?? 'M5 5h14v14H5zM9 12h6m-3-3v6'} />
                 </svg>
               </span>
               <span className="min-w-0">
                 <span className="block font-semibold">{item.title}</span>
-                <span className={`mt-1 block text-sm ${primary ? 'text-white' : 'text-muted'}`}>{item.detail}</span>
+                <span className={`mt-1 block text-sm ${primary ? 'text-body' : 'text-muted'}`}>{item.detail}</span>
               </span>
-              <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="home-action-arrow" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4.5 12h14m-5-5 5 5-5 5" />
               </svg>
             </Link>
@@ -128,29 +129,29 @@ function TodoList({ items }: { items: Todo[] }) {
 function Overview({ today, months, items, children }: { today: Date; months: OrbitMonth[]; items: Todo[]; children: ReactNode }) {
   return (
     <div data-enter>
-      <header className="mb-6 sm:mb-8">
-        <p className="mb-2 text-sm font-medium text-muted">{monthTitle(today)} {today.getFullYear()}</p>
+      <header className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 sm:mb-7">
         <h1>Vue d’ensemble</h1>
+        <time dateTime={monthKey(today).slice(0, 7)} className="text-sm font-medium text-muted">{monthTitle(today)} {today.getFullYear()}</time>
       </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-7">
-        <section className="surface lg:col-start-2 lg:row-start-1" aria-labelledby="home-actions">
-          <h2 id="home-actions" className="mb-3 text-lg">À faire</h2>
-          <TodoList items={items} />
-        </section>
-        <section className="home-metric lg:col-start-1 lg:row-start-1" aria-labelledby="home-portfolio">
-          <div className="grid items-center gap-1 p-4 min-[440px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4 sm:p-6 lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] xl:gap-6">
+        <section className="home-metric" aria-labelledby="home-portfolio">
+          <div className="home-metric-content">
             <div className="min-w-0">
-              <h2 id="home-portfolio" className="mb-4 text-lg">Portefeuille</h2>
+              <h2 id="home-portfolio" className="mb-2 text-lg sm:mb-3 sm:text-xl">Portefeuille</h2>
               {children}
             </div>
             <Orbit months={months} />
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-[13px] text-body sm:px-6">
-            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-accent" aria-hidden="true" />Versé</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-accent bg-accent-secondary" aria-hidden="true" />Partiel</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-outline bg-white" aria-hidden="true" />Sauté</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-accent bg-white ring-2 ring-line" aria-hidden="true" />Mois en cours</span>
+          <div className="home-legend">
+            <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-accent" aria-hidden="true" />Versé</span>
+            <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full border border-accent bg-accent-secondary" aria-hidden="true" />Partiel</span>
+            <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full border border-muted bg-field" aria-hidden="true" />Sauté</span>
+            <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full border border-accent bg-field ring-1 ring-accent ring-offset-1 ring-offset-field" aria-hidden="true" />Mois en cours</span>
           </div>
+        </section>
+        <section className="surface" aria-labelledby="home-actions">
+          <h2 id="home-actions" className="mb-3 text-lg sm:text-xl">À faire</h2>
+          <TodoList items={items} />
         </section>
       </div>
     </div>
@@ -280,7 +281,7 @@ export function HomePage() {
       ) : (
         <>
           <p className="text-sm text-body">{hasValue ? 'Valeur des comptes' : 'Total versé'}</p>
-          <p className="figure my-1 break-words text-[clamp(1.75rem,4vw,2.4rem)] font-medium leading-tight">{formatEuros(amount)}</p>
+          <p className="figure my-1 break-words text-[clamp(1.9rem,3.8vw,3rem)] font-medium leading-tight">{formatEuros(amount)}</p>
           <p className="text-sm text-body">
             {gain !== null
               ? `${gain >= 0 ? 'dont' : 'soit'} ${formatEuros(Math.abs(gain))} ${gain >= 0 ? 'de gains' : 'de baisse'}`

@@ -16,9 +16,9 @@ export function Layout({ children }: { children: ReactNode }) {
 
   if (!session) {
     return (
-      <div className="min-h-dvh pt-[env(safe-area-inset-top)]">
+      <div className="app-stage min-h-dvh pt-[env(safe-area-inset-top)]">
         {skipLink}
-        <header className="app-gutter border-b border-line bg-white">
+        <header className="app-gutter border-b border-line">
           <div className="wrap mx-auto flex min-h-16 max-w-[72rem] items-center">
             <Brand />
           </div>
@@ -29,13 +29,13 @@ export function Layout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="grid h-screen supports-[height:100dvh]:h-dvh grid-rows-[auto_minmax(0,1fr)_auto] pt-[env(safe-area-inset-top)] md:grid-cols-[12rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)]">
+    <div className="app-stage app-shell grid h-screen grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] pt-[env(safe-area-inset-top)] supports-[height:100dvh]:h-dvh md:grid-cols-[13rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]">
       {skipLink}
-      <header className="app-gutter flex min-h-14 items-center border-b border-line bg-white md:hidden">
+      <header className="app-gutter col-start-1 row-start-1 flex min-h-14 items-center border-b border-line md:hidden">
         <Link to="/" className="inline-flex min-h-11 items-center" aria-label="Fin, accueil"><Brand /></Link>
       </header>
-      <aside className="row-start-3 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:col-start-1 md:row-start-1 md:overflow-y-auto md:border-r md:border-t-0 md:pb-4">
-        <div className="hidden px-7 pb-7 pt-7 md:block">
+      <aside className="app-rail">
+        <div className="hidden px-3 pb-6 pt-5 md:block">
           <Link to="/" className="inline-flex min-h-11 items-center" aria-label="Fin, accueil"><Brand /></Link>
         </div>
         <TabBar />
@@ -43,7 +43,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main
         id={CONTENT_SCROLL_ID}
         tabIndex={0}
-        className="relative row-start-2 min-w-0 overflow-y-auto overscroll-y-contain focus-visible:outline-offset-[-3px] md:col-start-2 md:row-start-1"
+        className="app-content relative col-start-1 row-span-2 row-start-2 min-w-0 overflow-y-auto overscroll-y-contain focus-visible:outline-offset-[-3px] md:col-start-2 md:row-span-1 md:row-start-1"
       >
         <div className="app-gutter mx-auto w-full max-w-[73rem]">
           <div className={`app-page${pathname === '/' ? ' app-page-wide' : ''}`}>{children}</div>

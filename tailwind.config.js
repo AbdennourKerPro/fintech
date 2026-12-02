@@ -5,6 +5,8 @@ export default {
     extend: {
       colors: {
         canvas: 'var(--p-bg)',
+        panel: 'var(--p-panel)',
+        field: 'var(--p-field)',
         subtle: 'var(--p-surface)',
         ink: 'var(--p-ink)',
         body: 'var(--p-body)',
@@ -13,6 +15,7 @@ export default {
         line: 'var(--p-line)',
         accent: {
           DEFAULT: 'var(--p-accent)',
+          ink: 'var(--p-on-accent)',
           secondary: 'var(--p-accent-secondary)',
           surface: 'var(--p-accent-surface)',
         },
@@ -20,7 +23,6 @@ export default {
       fontFamily: {
         sans: ['var(--font-text)'],
         display: ['var(--font-display)'],
-        mono: ['var(--font-mono)'],
       },
     },
   },

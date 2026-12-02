@@ -49,12 +49,12 @@ export function LoginPage() {
       <div className="wrap login-layout">
         <div className="login-intro">
           <h1 id="login-intro">Ton plan d’investissement</h1>
-          <p className="mt-3 max-w-[34ch] sm:text-lg">
+          <p className="mt-3 max-w-[34ch] text-body sm:text-lg">
             Prépare ta répartition et retrouve tes 12 derniers mois de versements.
           </p>
         </div>
 
-        <div className="surface space-y-5">
+        <div className="surface login-panel space-y-5">
           <div>
             <h2 id="login-title" className="text-[1.65rem] font-medium tracking-tight">Connexion</h2>
             <p className="mt-1 break-words text-[15px] text-muted">
