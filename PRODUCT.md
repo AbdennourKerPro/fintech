@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Fin est documenté comme un outil à usage personnel, en français. Il accompagne une personne qui veut investir en bourse chaque mois, depuis le choix d’un plan jusqu’au suivi des versements et aux retraits. La configuration actuelle prévoit un compte créé à l’avance et des inscriptions fermées. Une éventuelle ouverture à d’autres utilisateurs reste à confirmer.
+Finance est documenté comme un outil à usage personnel, en français. Il accompagne une personne qui veut investir en bourse chaque mois, depuis le choix d’un plan jusqu’au suivi des versements et aux retraits. La configuration actuelle prévoit un compte créé à l’avance et des inscriptions fermées. Une éventuelle ouverture à d’autres utilisateurs reste à confirmer.
 
 ## Product Purpose
 
-Fin aide à établir un plan d’investissement adapté à son budget et à son rythme de retrait, puis à le suivre dans la durée. L’utilisateur peut voir la prochaine action à faire, consigner ses versements, consulter ses bilans et préparer un retrait à l’échéance choisie. Fin est un outil personnel d’aide à la décision. Les achats et les retraits s’effectuent sur les plateformes externes.
+Finance aide à établir un plan d’investissement adapté à son budget et à son rythme de retrait, puis à le suivre dans la durée. L’utilisateur peut voir la prochaine action à faire, consigner ses versements, consulter ses bilans et préparer un retrait à l’échéance choisie. Finance est un outil personnel d’aide à la décision. Les achats et les retraits s’effectuent sur les plateformes externes.
 
 ## Positioning
 
@@ -20,7 +20,7 @@ Le rythme de retrait entre dans la construction du plan dès le questionnaire. L
 
 ## Operating Context
 
-- Fin s’utilise dans le navigateur ou depuis l’écran d’accueil d’un iPhone, sous forme d’application web installable. Le code reçu par e-mail permet de se connecter depuis les deux points d’entrée.
+- Finance s’utilise dans le navigateur ou depuis l’écran d’accueil d’un iPhone, sous forme d’application web installable. Le code reçu par e-mail permet de se connecter depuis les deux points d’entrée.
 - Après le questionnaire et le choix du plan, l’utilisateur suit des guides pour ouvrir ses comptes et réaliser son premier achat. L’accueil évolue selon l’étape atteinte.
 - Le « point du mois » distingue les versements prévus et effectués. L’utilisateur peut saisir la valeur affichée par la plateforme, signaler un problème ou noter un mois sauté. Le rappel par e-mail est configurable et signale aussi les échéances de bilan ou de retrait.
 
@@ -28,12 +28,12 @@ Le rythme de retrait entre dans la construction du plan dès le questionnaire. L
 
 - Le questionnaire recueille le montant mensuel, l’apport initial éventuel, le rythme de retrait, les comptes existants et les réponses qui déterminent le profil de risque. L’utilisateur peut revenir sur son profil.
 - Le suivi présente les versements, les valeurs saisies, la régularité des versements et une comparaison avec le Livret A. Les valeurs de portefeuille proviennent des saisies de l’utilisateur.
-- Le parcours de retrait s’appuie sur les gains estimés et le rythme choisi. L’utilisateur effectue l’opération sur sa plateforme et peut consigner le montant retiré dans Fin.
+- Le parcours de retrait s’appuie sur les gains estimés et le rythme choisi. L’utilisateur effectue l’opération sur sa plateforme et peut consigner le montant retiré dans Finance.
 - L’interface emploie le français, l’euro et les termes des enveloppes françaises. Supabase assure la connexion par code et le stockage des données personnelles avec des règles d’accès par utilisateur.
 
 ## Brand Commitments
 
-Le nom utilisé dans l’application et ses e-mails est « Fin ». L’interface tutoie l’utilisateur. Les icônes de l’application installable se trouvent dans [public/](public/).
+Le nom affiché dans l’application et sur l’écran d’accueil est « Finance ». L’interface tutoie l’utilisateur. Les icônes de l’application installable se trouvent dans [public/](public/).
 
 ## Evidence on Hand
 

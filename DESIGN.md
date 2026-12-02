@@ -1,5 +1,5 @@
 ---
-name: Fin
+name: Finance
 description: Interface d’investissement personnelle en graphite, verre fumé et argent.
 colors:
   canvas: "#0e0f11"
@@ -26,11 +26,11 @@ typography:
     lineHeight: 1.625
 ---
 
-# Fin
+# Finance
 
 ## Overview
 
-Fin emploie des surfaces graphite et des reflets argentés. Le cadran de l’accueil présente les douze derniers mois de versements et donne sa forme à l’illustration de connexion.
+Finance emploie des surfaces graphite et des reflets argentés. Le cadran de l’accueil présente les douze derniers mois de versements et donne sa forme à l’illustration de connexion.
 
 ## Colors
 
@@ -42,7 +42,7 @@ Mona Sans Variable sert aux titres, aux commandes et aux libellés. Les montants
 
 ## Layout
 
-Sur ordinateur, la navigation reste accessible dans une colonne latérale. Sur mobile, elle flotte au bas de l’écran. Quand Fin est lancé depuis l’écran d’accueil, le défilement s’effectue entre l’en-tête et le dock, qui dispose de sa propre rangée au-dessus de la marge système. L’accueil présente le portefeuille puis les actions du mois.
+Sur ordinateur, la navigation reste accessible dans une colonne latérale. Sur mobile, elle flotte au bas de l’écran. Quand Finance est lancé depuis l’écran d’accueil, le défilement s’effectue entre l’en-tête et le dock, qui dispose de sa propre rangée au-dessus de la marge système. L’accueil présente le portefeuille puis les actions du mois.
 
 ## Elevation & Depth
 

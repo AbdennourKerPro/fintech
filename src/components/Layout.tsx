@@ -32,11 +32,11 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="app-stage app-shell grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] md:grid-cols-[13rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:pt-[env(safe-area-inset-top)] xl:grid-cols-[15rem_minmax(0,1fr)]">
       {skipLink}
       <header className="app-header app-gutter col-start-1 row-start-1 flex items-center border-b border-line md:hidden">
-        <Link to="/" className="inline-flex min-h-14 items-center" aria-label="Fin, accueil"><Brand /></Link>
+        <Link to="/" className="inline-flex min-h-14 items-center" aria-label="Finance, accueil"><Brand /></Link>
       </header>
       <aside className="app-rail">
         <div className="hidden px-3 pb-6 pt-5 md:block">
-          <Link to="/" className="inline-flex min-h-11 items-center" aria-label="Fin, accueil"><Brand /></Link>
+          <Link to="/" className="inline-flex min-h-11 items-center" aria-label="Finance, accueil"><Brand /></Link>
         </div>
         <TabBar />
       </aside>

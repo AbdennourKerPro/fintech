@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="graphite" x2="100%" y2="100%">
+      <stop stop-color="#343434"/>
+      <stop offset="1" stop-color="#131313"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#graphite)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="40">
+    <path d="M177 267h66l57-44" stroke="#dedede"/>
+    <path d="M177 357V156h154" stroke="#fff"/>
+  </g>
+</svg>

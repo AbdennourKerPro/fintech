@@ -65,8 +65,8 @@ function isActive(tab: Tab, path: string): boolean {
 export function Brand() {
   return (
     <span className="brand-lockup">
-      <img src="/icon.svg" width="32" height="32" alt="" className="brand-mark" />
-      Fin
+      <img src="/finance-icon.svg" width="32" height="32" alt="" className="brand-mark" />
+      Finance
     </span>
   );
 }
