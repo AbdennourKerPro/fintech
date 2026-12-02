@@ -30,6 +30,20 @@
     @apply bg-canvas font-sans text-base leading-relaxed text-ink antialiased;
   }
 
+  @media (display-mode: standalone) {
+    html,
+    body,
+    #root {
+      height: 100%;
+    }
+
+    html:has(.app-shell),
+    body:has(.app-shell) {
+      overflow: hidden;
+      overscroll-behavior-y: none;
+    }
+  }
+
   h1 {
     @apply font-display text-[2rem] font-medium leading-[1.08] sm:text-[2.5rem];
     letter-spacing: -0.035em;
@@ -64,10 +78,17 @@
     background:
       radial-gradient(ellipse at 68% 0%, #272a31 0%, transparent 58%),
       var(--p-bg);
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   }
 
   .app-shell {
     --nav-clearance: calc(5.5rem + env(safe-area-inset-bottom));
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .app-header {
+    padding-top: env(safe-area-inset-top, 0px);
   }
 
   .app-gutter {
@@ -75,6 +96,8 @@
   }
 
   .app-content {
+    @apply min-h-0 min-w-0 overflow-y-auto overscroll-y-contain;
+    grid-row: 2 / 4;
     scroll-padding-bottom: var(--nav-clearance);
   }
 
@@ -108,6 +131,30 @@
     backdrop-filter: blur(16px);
   }
 
+  @media (display-mode: standalone) {
+    .app-shell {
+      --nav-clearance: 0px;
+      height: 100%;
+    }
+
+    .app-header,
+    .app-rail {
+      background-color: var(--p-bg);
+    }
+
+    .app-content {
+      /* Le dock occupe sa propre ligne, hors de la zone défilante. */
+      grid-row-end: 3;
+      overscroll-behavior-y: none;
+    }
+
+    .app-nav {
+      background-image: linear-gradient(165deg, #3e4047, #1b1d21);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
   @media (min-width: 768px) {
     .app-shell {
       --nav-clearance: 0px;
@@ -116,6 +163,10 @@
     .app-rail {
       @apply pointer-events-auto row-start-1 mb-4 ml-4 mt-4 overflow-y-auto rounded-[var(--radius-panel)] border border-line bg-field px-3 pb-4;
       background-image: var(--panel-top);
+    }
+
+    .app-content {
+      grid-row: 1;
     }
 
     .app-nav {

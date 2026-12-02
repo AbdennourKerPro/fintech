@@ -42,11 +42,11 @@ Mona Sans Variable sert aux titres, aux commandes et aux libellés. Les montants
 
 ## Layout
 
-Sur ordinateur, la navigation reste accessible dans une colonne latérale. Sur mobile, elle flotte au bas de l’écran. La zone défilante réserve l’espace nécessaire au dock et à la marge système. L’accueil présente le portefeuille puis les actions du mois.
+Sur ordinateur, la navigation reste accessible dans une colonne latérale. Sur mobile, elle flotte au bas de l’écran. Quand Fin est lancé depuis l’écran d’accueil, le défilement s’effectue entre l’en-tête et le dock, qui dispose de sa propre rangée au-dessus de la marge système. L’accueil présente le portefeuille puis les actions du mois.
 
 ## Elevation & Depth
 
-Les panneaux sont délimités par un contour et un reflet discret. Le flou d’arrière-plan est réservé au dock mobile, qui se détache du contenu pendant le défilement.
+Les panneaux sont délimités par un contour et un reflet discret. Le dock mobile utilise le flou dans le navigateur et une finition graphite opaque dans la version installée.
 
 ## Components
 
